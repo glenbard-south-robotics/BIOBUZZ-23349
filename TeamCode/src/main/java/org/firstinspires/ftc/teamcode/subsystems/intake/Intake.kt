@@ -16,14 +16,23 @@ class Intake(
             direction = IntakeConfig.intakeMotorDirection.toDcMotorDirection()
         }
 
+    private val transferMotor =
+        hardwareManager.requireHardware<DcMotorEx>(IntakeConfig.transferMotorName).apply {
+            direction = IntakeConfig.transferMotorDirection.toDcMotorDirection()
+        }
+
     private val gateServo = hardwareManager.requireHardware<Servo>(IntakeConfig.gateServoName)
-    private val bottomColorSensor = hardwareManager.requireHardware<ColorRangeSensor>(IntakeConfig.bottomColorSensorName)
-    private val topColorSensor = hardwareManager.requireHardware<ColorRangeSensor>(IntakeConfig.topColorSensorName)
+
+    private val bottomColorSensor =
+        hardwareManager.requireHardware<ColorRangeSensor>(IntakeConfig.bottomColorSensorName)
 
     var gateOpen = true
         private set
 
     var intakeState = IntakeState.OFF
+        private set
+
+    var transferState = IntakeState.OFF
         private set
 
     fun toggleGate() {
@@ -38,28 +47,31 @@ class Intake(
 
     fun setIntakeState(state: IntakeState) {
         this.intakeState = state
-        intakeMotor.power =
-            when (state) {
-                IntakeState.FORWARD -> IntakeConfig.intakeMotorForwardPower
-                IntakeState.REVERSE -> IntakeConfig.intakeMotorReversePower
-                IntakeState.OFF -> 0.0
-            }
+        intakeMotor.power = when (state) {
+            IntakeState.FORWARD -> IntakeConfig.intakeMotorForwardPower
+            IntakeState.REVERSE -> IntakeConfig.intakeMotorReversePower
+            IntakeState.OFF -> 0.0
+        }
+    }
+
+    fun setTransferState(state: IntakeState) {
+        this.transferState = state
+        transferMotor.power = when (state) {
+            IntakeState.FORWARD -> IntakeConfig.transferMotorForwardPower
+            IntakeState.REVERSE -> IntakeConfig.transferMotorReversePower
+            IntakeState.OFF -> 0.0
+        }
     }
 
     fun stop() {
         setIntakeState(IntakeState.OFF)
+        setTransferState(IntakeState.OFF)
     }
 
     fun isElementDetectedAtBottom(): Boolean {
         val distance = bottomColorSensor.getDistance(IntakeConfig.distanceUnit)
 
         return distance <= IntakeConfig.bottomDistanceThreshold
-    }
-
-    fun isElementDetectedAtTop(): Boolean {
-        val distance = topColorSensor.getDistance(IntakeConfig.distanceUnit)
-
-        return distance <= IntakeConfig.topDistanceThreshold
     }
 
     fun openGate() = Commands.instant { setGateOpen(true) }
@@ -72,34 +84,55 @@ class Intake(
 
     fun intakeOff() = Commands.instant { setIntakeState(IntakeState.OFF) }
 
-    fun teleopRun(bindingManager: BindingManager): Command =
-        Commands.infinite {
-            if (bindingManager.binaryWasPressed(IntakeBindings.toggleGate)) toggleGate()
+    fun transferForward() = Commands.instant { setTransferState(IntakeState.FORWARD) }
 
-            if (bindingManager.binaryWasPressed(IntakeBindings.toggleForward)) {
-                if (intakeState ==
-                    IntakeState.FORWARD
-                ) {
-                    stop()
-                } else {
-                    setIntakeState(
-                        IntakeState.FORWARD,
-                    )
-                }
+    fun transferReverse() = Commands.instant { setTransferState(IntakeState.FORWARD) }
+
+    fun transferOff() = Commands.instant { setTransferState(IntakeState.OFF) }
+
+    fun teleopRun(bindingManager: BindingManager): Command = Commands.infinite {
+        if (bindingManager.binaryWasPressed(IntakeBindings.toggleGate)) toggleGate()
+
+        if (bindingManager.binaryWasPressed(IntakeBindings.toggleIntakeForward)) {
+            if (intakeState == IntakeState.FORWARD) {
+                stop()
+            } else {
+                setIntakeState(
+                    IntakeState.FORWARD,
+                )
             }
-
-            if (bindingManager.binaryWasPressed(IntakeBindings.toggleReverse)) {
-                if (intakeState ==
-                    IntakeState.REVERSE
-                ) {
-                    stop()
-                } else {
-                    setIntakeState(
-                        IntakeState.REVERSE,
-                    )
-                }
-            }
-
-            if (bindingManager.binaryWasPressed(IntakeBindings.stopIntake)) stop()
         }
+
+        if (bindingManager.binaryWasPressed(IntakeBindings.toggleIntakeReverse)) {
+            if (intakeState == IntakeState.REVERSE) {
+                stop()
+            } else {
+                setIntakeState(
+                    IntakeState.REVERSE,
+                )
+            }
+        }
+
+        if (bindingManager.binaryWasPressed(IntakeBindings.toggleTransferForward)) {
+            if (transferState == IntakeState.FORWARD) {
+                stop()
+            } else {
+                setTransferState(
+                    IntakeState.FORWARD
+                )
+            }
+        }
+
+        if (bindingManager.binaryWasPressed(IntakeBindings.toggleTransferReverse)) {
+            if (transferState == IntakeState.REVERSE) {
+                stop()
+            } else {
+                setTransferState(
+                    IntakeState.REVERSE
+                )
+            }
+        }
+
+        if (bindingManager.binaryWasPressed(IntakeBindings.stopIntake)) stop()
+    }
 }

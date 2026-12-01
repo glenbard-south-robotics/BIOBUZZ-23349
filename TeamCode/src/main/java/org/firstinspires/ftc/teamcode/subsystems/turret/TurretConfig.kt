@@ -7,16 +7,16 @@ import com.qualcomm.robotcore.hardware.Servo
 @Configurable
 object TurretConfig {
     @JvmField
-    var turretServoName: String = "turret"
+    var turretServoName: String = "turretServo"
 
     @JvmField
     var turretDirection = Servo.Direction.FORWARD
 
     @JvmField
-    var turretMaxAngleLeft = 135.0
+    var turretMaxAngleLeft = 180.0
 
     @JvmField
-    var turretMaxAngleRight = 135.0
+    var turretMaxAngleRight = 180.0
 
     @JvmField
     var redHiveClosePose = Pose(58.75, 52.75)

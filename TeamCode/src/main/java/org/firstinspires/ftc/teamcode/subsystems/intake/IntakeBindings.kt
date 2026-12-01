@@ -8,30 +8,38 @@ import org.firstinspires.ftc.teamcode.state.managers.bindings.GamepadId
 @Configurable
 object IntakeBindings {
     @JvmField
-    var toggleGate =
-        BinaryBinding(
-            gamepad = GamepadId.TWO,
-            action = BinaryAction.CIRCLE,
-        )
+    var toggleGate = BinaryBinding(
+        gamepad = GamepadId.TWO,
+        action = BinaryAction.CIRCLE,
+    )
 
     @JvmField
-    var toggleForward =
-        BinaryBinding(
-            gamepad = GamepadId.TWO,
-            action = BinaryAction.RIGHT_BUMPER,
-        )
+    var toggleIntakeForward = BinaryBinding(
+        gamepad = GamepadId.TWO,
+        action = BinaryAction.RIGHT_BUMPER,
+    )
 
     @JvmField
-    var toggleReverse =
-        BinaryBinding(
-            gamepad = GamepadId.TWO,
-            action = BinaryAction.LEFT_BUMPER,
-        )
+    var toggleIntakeReverse = BinaryBinding(
+        gamepad = GamepadId.TWO,
+        action = BinaryAction.LEFT_BUMPER,
+    )
 
     @JvmField
-    var stopIntake =
-        BinaryBinding(
-            gamepad = GamepadId.TWO,
-            action = BinaryAction.CROSS,
-        )
+    var toggleTransferForward = BinaryBinding(
+        gamepad = GamepadId.TWO,
+        action = BinaryAction.DPAD_UP
+    )
+
+    @JvmField
+    var toggleTransferReverse = BinaryBinding(
+        gamepad = GamepadId.TWO,
+        action = BinaryAction.DPAD_DOWN
+    )
+
+    @JvmField
+    var stopIntake = BinaryBinding(
+        gamepad = GamepadId.TWO,
+        action = BinaryAction.CROSS,
+    )
 }

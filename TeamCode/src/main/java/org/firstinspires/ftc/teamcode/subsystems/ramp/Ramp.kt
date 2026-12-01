@@ -20,12 +20,12 @@ class Ramp(
         when (this.state) {
             RampState.UP -> {
                 leftRampServo.position = RampConfig.rampServosUpPosition
-                rightRampServo.position = RampConfig.rampServosUpPosition
+                rightRampServo.position = RampConfig.rampServosDownPosition
             }
 
             RampState.DOWN -> {
                 leftRampServo.position = RampConfig.rampServosDownPosition
-                rightRampServo.position = RampConfig.rampServosDownPosition
+                rightRampServo.position = RampConfig.rampServosUpPosition
             }
         }
     }

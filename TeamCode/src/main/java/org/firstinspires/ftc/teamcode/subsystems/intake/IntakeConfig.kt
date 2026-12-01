@@ -13,10 +13,22 @@ object IntakeConfig {
     var intakeMotorReversePower: Double = -0.75
 
     @JvmField
-    var intakeMotorName: String = "intake"
+    var transferMotorForwardPower = 1.0
+
+    @JvmField
+    var transferMotorReversePower = -0.75
+
+    @JvmField
+    var intakeMotorName: String = "intakeMotor"
 
     @JvmField
     var intakeMotorDirection: MotorDirection = MotorDirection.FORWARD
+
+    @JvmField
+    var transferMotorName = "transferMotor"
+
+    @JvmField
+    var transferMotorDirection: MotorDirection = MotorDirection.FORWARD
 
     @JvmField
     var gateServoName: String = "gate"
@@ -31,14 +43,8 @@ object IntakeConfig {
     var bottomColorSensorName = "bottomColorSensor"
 
     @JvmField
-    var topColorSensorName = "topColorSensor"
-
-    @JvmField
     var distanceUnit = DistanceUnit.CM
 
     @JvmField
     var bottomDistanceThreshold = 4.0
-
-    @JvmField
-    var topDistanceThreshold = 4.0
 }

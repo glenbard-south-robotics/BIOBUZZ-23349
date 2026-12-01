@@ -67,9 +67,7 @@ abstract class Base2Tip(
             ), // make sure the flywheel is at speed
             intake.intakeForward(),
             intake.openGate(),
-            waitUntil { !intake.isElementDetectedAtTop() },
-            waitUntil { !intake.isElementDetectedAtBottom() },
-            waitMs(200.0),
+            waitMs(2000.0),
             intake.closeGate(),
             intake.intakeOff(),
             instant { status = Base2TipStatus.IDLE },
@@ -81,11 +79,7 @@ abstract class Base2Tip(
             ramp.lowerRamp(),
             intake.intakeForward(),
             drive.follow(flowerPath),
-            race(
-                waitUntil { intake.isElementDetectedAtBottom() && intake.isElementDetectedAtTop() },
-                waitMs(2000.0),
-            ),
-            waitMs(250.0),
+            waitMs(2000.0),
             parallel(
                 intake.intakeOff(),
                 drive.follow(flowerPath.reverseTangent()), // back out of the flower

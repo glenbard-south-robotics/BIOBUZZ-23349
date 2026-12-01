@@ -10,7 +10,7 @@ object RampBindings {
     @JvmField
     var toggleRamp =
         BinaryBinding(
-            gamepad = GamepadId.ONE,
+            gamepad = GamepadId.TWO,
             action = BinaryAction.SQUARE,
         )
 }

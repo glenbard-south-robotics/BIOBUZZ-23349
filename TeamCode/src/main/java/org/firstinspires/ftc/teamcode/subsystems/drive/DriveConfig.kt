@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems.drive
 
 import com.bylazar.configurables.annotations.Configurable
-import org.firstinspires.ftc.teamcode.model.MotorDirection
+import com.qualcomm.robotcore.hardware.DcMotorSimple
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -27,25 +27,19 @@ object DriveConfig {
 
     @JvmField
     var frontLeftName: String = "frontLeft"
-
-    @JvmField
-    var backLeftName: String = "backLeft"
-
     @JvmField
     var frontRightName: String = "frontRight"
-
+    @JvmField
+    var backLeftName: String = "backLeft"
     @JvmField
     var backRightName: String = "backRight"
 
     @JvmField
-    var frontLeftDirection: MotorDirection = MotorDirection.REVERSE
-
+    var frontLeftDirection: DcMotorSimple.Direction = DcMotorSimple.Direction.FORWARD
     @JvmField
-    var backLeftDirection: MotorDirection = MotorDirection.REVERSE
-
+    var frontRightDirection: DcMotorSimple.Direction = DcMotorSimple.Direction.FORWARD
     @JvmField
-    var frontRightDirection: MotorDirection = MotorDirection.FORWARD
-
+    var backLeftDirection: DcMotorSimple.Direction = DcMotorSimple.Direction.FORWARD
     @JvmField
-    var rightRearDirection: MotorDirection = MotorDirection.FORWARD
+    var backRightDirection: DcMotorSimple.Direction = DcMotorSimple.Direction.FORWARD
 }
