@@ -23,6 +23,10 @@ class Intake(
 
     private val gateServo = hardwareManager.requireHardware<Servo>(IntakeConfig.gateServoName)
 
+    private val leftIntakeServo = hardwareManager.requireHardware<Servo>(IntakeConfig.leftServoName)
+    private val rightIntakeServo =
+        hardwareManager.requireHardware<Servo>(IntakeConfig.rightServoName)
+
     private val bottomColorSensor =
         hardwareManager.requireHardware<ColorRangeSensor>(IntakeConfig.bottomColorSensorName)
 
@@ -33,6 +37,9 @@ class Intake(
         private set
 
     var transferState = IntakeState.OFF
+        private set
+
+    var intakePosition = IntakePosition.UP
         private set
 
     fun toggleGate() {
@@ -51,6 +58,20 @@ class Intake(
             IntakeState.FORWARD -> IntakeConfig.intakeMotorForwardPower
             IntakeState.REVERSE -> IntakeConfig.intakeMotorReversePower
             IntakeState.OFF -> 0.0
+        }
+    }
+
+    fun setIntakePosition(position: IntakePosition) {
+        this.intakePosition = position
+
+        leftIntakeServo.position = when (intakePosition) {
+            IntakePosition.UP -> IntakeConfig.intakeUpPosition
+            IntakePosition.DOWN -> IntakeConfig.intakeDownPosition
+        }
+
+        rightIntakeServo.position = when (intakePosition) {
+            IntakePosition.UP -> IntakeConfig.intakeUpPosition
+            IntakePosition.DOWN -> IntakeConfig.intakeDownPosition
         }
     }
 
@@ -89,6 +110,10 @@ class Intake(
     fun transferReverse() = Commands.instant { setTransferState(IntakeState.FORWARD) }
 
     fun transferOff() = Commands.instant { setTransferState(IntakeState.OFF) }
+
+    fun raiseIntake() = Commands.instant { setIntakePosition(IntakePosition.UP) }
+
+    fun lowerIntake() = Commands.instant { setIntakePosition(IntakePosition.DOWN) }
 
     fun teleopRun(bindingManager: BindingManager): Command = Commands.infinite {
         if (bindingManager.binaryWasPressed(IntakeBindings.toggleGate)) toggleGate()
@@ -130,6 +155,14 @@ class Intake(
                 setTransferState(
                     IntakeState.REVERSE
                 )
+            }
+        }
+
+        if (bindingManager.binaryWasPressed(IntakeBindings.toggleIntakePosition)) {
+            if (intakePosition == IntakePosition.UP) {
+                setIntakePosition(IntakePosition.DOWN)
+            } else {
+                setIntakePosition(IntakePosition.UP)
             }
         }
 

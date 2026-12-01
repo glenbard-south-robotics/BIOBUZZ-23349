@@ -42,4 +42,10 @@ object IntakeBindings {
         gamepad = GamepadId.TWO,
         action = BinaryAction.CROSS,
     )
+
+    @JvmField
+    var toggleIntakePosition = BinaryBinding(
+        gamepad = GamepadId.ONE,
+        action = BinaryAction.TRIANGLE
+    )
 }

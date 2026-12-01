@@ -47,4 +47,16 @@ object IntakeConfig {
 
     @JvmField
     var bottomDistanceThreshold = 4.0
+
+    @JvmField
+    var leftServoName = "leftIntakeServo"
+
+    @JvmField
+    var rightServoName = "rightIntakeServo"
+
+    @JvmField
+    var intakeUpPosition = 0.0
+
+    @JvmField
+    var intakeDownPosition = 1.0
 }

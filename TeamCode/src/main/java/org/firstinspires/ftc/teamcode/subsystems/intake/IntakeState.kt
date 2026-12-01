@@ -5,3 +5,8 @@ enum class IntakeState {
     REVERSE,
     OFF,
 }
+
+enum class IntakePosition {
+    UP,
+    DOWN
+}

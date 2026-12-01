@@ -107,6 +107,7 @@ abstract class Base2Tip(
                     },
                 ),
                 sequential(
+                    intake.lowerIntake(),
                     shooter.spinUp(),
                     shoot(),
                     drive.follow(startToFlower), // go to the flower
