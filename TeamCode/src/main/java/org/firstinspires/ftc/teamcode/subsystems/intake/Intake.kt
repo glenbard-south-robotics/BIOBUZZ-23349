@@ -54,34 +54,38 @@ class Intake(
 
     fun setIntakeState(state: IntakeState) {
         this.intakeState = state
-        intakeMotor.power = when (state) {
-            IntakeState.FORWARD -> IntakeConfig.intakeMotorForwardPower
-            IntakeState.REVERSE -> IntakeConfig.intakeMotorReversePower
-            IntakeState.OFF -> 0.0
-        }
+        intakeMotor.power =
+            when (state) {
+                IntakeState.FORWARD -> IntakeConfig.intakeMotorForwardPower
+                IntakeState.REVERSE -> IntakeConfig.intakeMotorReversePower
+                IntakeState.OFF -> 0.0
+            }
     }
 
     fun setIntakePosition(position: IntakePosition) {
         this.intakePosition = position
 
-        leftIntakeServo.position = when (intakePosition) {
-            IntakePosition.UP -> IntakeConfig.intakeUpPosition
-            IntakePosition.DOWN -> IntakeConfig.intakeDownPosition
-        }
+        leftIntakeServo.position =
+            when (intakePosition) {
+                IntakePosition.UP -> IntakeConfig.intakeUpPosition
+                IntakePosition.DOWN -> IntakeConfig.intakeDownPosition
+            }
 
-        rightIntakeServo.position = when (intakePosition) {
-            IntakePosition.UP -> IntakeConfig.intakeUpPosition
-            IntakePosition.DOWN -> IntakeConfig.intakeDownPosition
-        }
+        rightIntakeServo.position =
+            when (intakePosition) {
+                IntakePosition.UP -> IntakeConfig.intakeUpPosition
+                IntakePosition.DOWN -> IntakeConfig.intakeDownPosition
+            }
     }
 
     fun setTransferState(state: IntakeState) {
         this.transferState = state
-        transferMotor.power = when (state) {
-            IntakeState.FORWARD -> IntakeConfig.transferMotorForwardPower
-            IntakeState.REVERSE -> IntakeConfig.transferMotorReversePower
-            IntakeState.OFF -> 0.0
-        }
+        transferMotor.power =
+            when (state) {
+                IntakeState.FORWARD -> IntakeConfig.transferMotorForwardPower
+                IntakeState.REVERSE -> IntakeConfig.transferMotorReversePower
+                IntakeState.OFF -> 0.0
+            }
     }
 
     fun stop() {
@@ -115,57 +119,58 @@ class Intake(
 
     fun lowerIntake() = Commands.instant { setIntakePosition(IntakePosition.DOWN) }
 
-    fun teleopRun(bindingManager: BindingManager): Command = Commands.infinite {
-        if (bindingManager.binaryWasPressed(IntakeBindings.toggleGate)) toggleGate()
+    fun teleopRun(bindingManager: BindingManager): Command =
+        Commands.infinite {
+            if (bindingManager.binaryWasPressed(IntakeBindings.toggleGate)) toggleGate()
 
-        if (bindingManager.binaryWasPressed(IntakeBindings.toggleIntakeForward)) {
-            if (intakeState == IntakeState.FORWARD) {
-                stop()
-            } else {
-                setIntakeState(
-                    IntakeState.FORWARD,
-                )
+            if (bindingManager.binaryWasPressed(IntakeBindings.toggleIntakeForward)) {
+                if (intakeState == IntakeState.FORWARD) {
+                    stop()
+                } else {
+                    setIntakeState(
+                        IntakeState.FORWARD,
+                    )
+                }
             }
-        }
 
-        if (bindingManager.binaryWasPressed(IntakeBindings.toggleIntakeReverse)) {
-            if (intakeState == IntakeState.REVERSE) {
-                stop()
-            } else {
-                setIntakeState(
-                    IntakeState.REVERSE,
-                )
+            if (bindingManager.binaryWasPressed(IntakeBindings.toggleIntakeReverse)) {
+                if (intakeState == IntakeState.REVERSE) {
+                    stop()
+                } else {
+                    setIntakeState(
+                        IntakeState.REVERSE,
+                    )
+                }
             }
-        }
 
-        if (bindingManager.binaryWasPressed(IntakeBindings.toggleTransferForward)) {
-            if (transferState == IntakeState.FORWARD) {
-                stop()
-            } else {
-                setTransferState(
-                    IntakeState.FORWARD
-                )
+            if (bindingManager.binaryWasPressed(IntakeBindings.toggleTransferForward)) {
+                if (transferState == IntakeState.FORWARD) {
+                    stop()
+                } else {
+                    setTransferState(
+                        IntakeState.FORWARD,
+                    )
+                }
             }
-        }
 
-        if (bindingManager.binaryWasPressed(IntakeBindings.toggleTransferReverse)) {
-            if (transferState == IntakeState.REVERSE) {
-                stop()
-            } else {
-                setTransferState(
-                    IntakeState.REVERSE
-                )
+            if (bindingManager.binaryWasPressed(IntakeBindings.toggleTransferReverse)) {
+                if (transferState == IntakeState.REVERSE) {
+                    stop()
+                } else {
+                    setTransferState(
+                        IntakeState.REVERSE,
+                    )
+                }
             }
-        }
 
-        if (bindingManager.binaryWasPressed(IntakeBindings.toggleIntakePosition)) {
-            if (intakePosition == IntakePosition.UP) {
-                setIntakePosition(IntakePosition.DOWN)
-            } else {
-                setIntakePosition(IntakePosition.UP)
+            if (bindingManager.binaryWasPressed(IntakeBindings.toggleIntakePosition)) {
+                if (intakePosition == IntakePosition.UP) {
+                    setIntakePosition(IntakePosition.DOWN)
+                } else {
+                    setIntakePosition(IntakePosition.UP)
+                }
             }
-        }
 
-        if (bindingManager.binaryWasPressed(IntakeBindings.stopIntake)) stop()
-    }
+            if (bindingManager.binaryWasPressed(IntakeBindings.stopIntake)) stop()
+        }
 }

@@ -8,8 +8,9 @@ import org.firstinspires.ftc.teamcode.state.managers.bindings.GamepadId
 @Configurable
 object BlockerBindings {
     @JvmField
-    val toggleBlocker = BinaryBinding(
-        gamepad = GamepadId.ONE,
-        action = BinaryAction.SQUARE,
-    )
+    val toggleBlocker =
+        BinaryBinding(
+            gamepad = GamepadId.ONE,
+            action = BinaryAction.SQUARE,
+        )
 }

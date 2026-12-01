@@ -8,5 +8,5 @@ enum class IntakeState {
 
 enum class IntakePosition {
     UP,
-    DOWN
+    DOWN,
 }

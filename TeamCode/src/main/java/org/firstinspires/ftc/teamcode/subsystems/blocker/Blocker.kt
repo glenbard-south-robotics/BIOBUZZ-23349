@@ -5,7 +5,9 @@ import com.qualcomm.robotcore.hardware.Servo
 import org.firstinspires.ftc.teamcode.state.managers.HardwareManager
 import org.firstinspires.ftc.teamcode.state.managers.bindings.BindingManager
 
-class Blocker(hardwareManager: HardwareManager) {
+class Blocker(
+    hardwareManager: HardwareManager,
+) {
     private val blocker = hardwareManager.requireHardware<Servo>(BlockerConfig.blockerServoName)
 
     var state: BlockerState = BlockerState.UP
@@ -28,9 +30,10 @@ class Blocker(hardwareManager: HardwareManager) {
 
     fun lower() = Commands.instant { setBlockerState(BlockerState.DOWN) }
 
-    fun teleopRun(bindingManager: BindingManager) = Commands.infinite {
-        if (bindingManager.binaryWasPressed(BlockerBindings.toggleBlocker)) {
-            setBlockerState(if (this.state == BlockerState.UP) BlockerState.DOWN else BlockerState.UP)
+    fun teleopRun(bindingManager: BindingManager) =
+        Commands.infinite {
+            if (bindingManager.binaryWasPressed(BlockerBindings.toggleBlocker)) {
+                setBlockerState(if (this.state == BlockerState.UP) BlockerState.DOWN else BlockerState.UP)
+            }
         }
-    }
 }

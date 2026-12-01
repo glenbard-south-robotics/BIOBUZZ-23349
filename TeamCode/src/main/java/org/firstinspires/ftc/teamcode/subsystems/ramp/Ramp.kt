@@ -31,6 +31,7 @@ class Ramp(
     }
 
     fun raiseRamp() = Commands.instant { setRampState(RampState.UP) }
+
     fun lowerRamp() = Commands.instant { setRampState(RampState.DOWN) }
 
     fun teleopRun(bindingManager: BindingManager) =

@@ -8,8 +8,9 @@ import org.firstinspires.ftc.teamcode.state.managers.bindings.GamepadId
 @Configurable
 object RampBindings {
     @JvmField
-    var toggleRamp = BinaryBinding(
-        gamepad = GamepadId.ONE,
-        action = BinaryAction.CIRCLE,
-    )
+    var toggleRamp =
+        BinaryBinding(
+            gamepad = GamepadId.ONE,
+            action = BinaryAction.CIRCLE,
+        )
 }

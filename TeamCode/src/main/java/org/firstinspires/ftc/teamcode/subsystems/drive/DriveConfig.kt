@@ -27,19 +27,25 @@ object DriveConfig {
 
     @JvmField
     var frontLeftName: String = "frontLeft"
+
     @JvmField
     var frontRightName: String = "frontRight"
+
     @JvmField
     var backLeftName: String = "backLeft"
+
     @JvmField
     var backRightName: String = "backRight"
 
     @JvmField
     var frontLeftDirection: DcMotorSimple.Direction = DcMotorSimple.Direction.FORWARD
+
     @JvmField
     var frontRightDirection: DcMotorSimple.Direction = DcMotorSimple.Direction.FORWARD
+
     @JvmField
     var backLeftDirection: DcMotorSimple.Direction = DcMotorSimple.Direction.FORWARD
+
     @JvmField
     var backRightDirection: DcMotorSimple.Direction = DcMotorSimple.Direction.FORWARD
 }
