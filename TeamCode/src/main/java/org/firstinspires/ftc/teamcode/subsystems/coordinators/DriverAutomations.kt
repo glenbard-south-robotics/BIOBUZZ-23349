@@ -12,38 +12,44 @@ import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterConfig
 import kotlin.math.abs
 
 class DriverAutomations(
-    val intake: Intake, val coordinator: IntakeRampCoordinator, val shooter: Shooter
+    val intake: Intake,
+    val coordinator: IntakeRampCoordinator,
+    val shooter: Shooter,
 ) {
-    fun shoot(): CommandBuilder = sequential(
-        race(
-            waitUntil { abs(ShooterConfig.flywheelVelocity - shooter.getFlywheelVelocity()) <= 50 },
-            waitMs(1500.0),
-        ), // make sure the flywheel is at speed
-        intake.intakeForward(),
-        intake.transferForward(),
-        intake.openGate(),
-        waitMs(2000.0),
-        intake.closeGate(),
-        intake.intakeOff(),
-        intake.transferOff(),
-    )
+    fun shoot(): CommandBuilder =
+        sequential(
+            race(
+                waitUntil { abs(ShooterConfig.flywheelVelocity - shooter.getFlywheelVelocity()) <= 50 },
+                waitMs(1500.0),
+            ), // make sure the flywheel is at speed
+            intake.intakeForward(),
+            intake.transferForward(),
+            intake.openGate(),
+            waitMs(2000.0),
+            intake.closeGate(),
+            intake.intakeOff(),
+            intake.transferOff(),
+        )
 
-    fun intakeSequence(): CommandBuilder = sequential(
-        coordinator.lowerIntakeCommand(),
-        coordinator.lowerRampCommand(),
-        intake.intakeForward(),
-        intake.transferForward(),
-        parallel(
-            waitUntil { intake.isElementDetectedAtBottom() }, waitMs(3000.0)
-        ),
-        intake.intakeOff(),
-        intake.transferOff()
-    )
+    fun intakeSequence(): CommandBuilder =
+        sequential(
+            coordinator.lowerIntakeCommand(),
+            coordinator.lowerRampCommand(),
+            intake.intakeForward(),
+            intake.transferForward(),
+            parallel(
+                waitUntil { intake.isElementDetectedAtBottom() },
+                waitMs(3000.0),
+            ),
+            intake.intakeOff(),
+            intake.transferOff(),
+        )
 
-    fun stowSequence(): CommandBuilder = sequential(
-        intake.intakeOff(),
-        intake.transferOff(),
-        coordinator.raiseRampCommand(),
-        coordinator.raiseIntakeCommand()
-    )
+    fun stowSequence(): CommandBuilder =
+        sequential(
+            intake.intakeOff(),
+            intake.transferOff(),
+            coordinator.raiseRampCommand(),
+            coordinator.raiseIntakeCommand(),
+        )
 }
