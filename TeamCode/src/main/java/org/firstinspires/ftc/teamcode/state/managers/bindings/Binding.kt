@@ -16,6 +16,7 @@ enum class BinaryAction {
     RIGHT_BUMPER,
     LEFT_STICK_BUTTON,
     RIGHT_STICK_BUTTON,
+    START,
 }
 
 /**

@@ -24,6 +24,7 @@ class BindingManager(
             BinaryAction.RIGHT_BUMPER -> gamepad.rightBumperWasPressed()
             BinaryAction.LEFT_STICK_BUTTON -> gamepad.leftStickButtonWasPressed()
             BinaryAction.RIGHT_STICK_BUTTON -> gamepad.rightStickButtonWasPressed()
+            BinaryAction.START -> gamepad.startWasPressed()
         }
     }
 
@@ -45,6 +46,7 @@ class BindingManager(
             BinaryAction.RIGHT_BUMPER -> gamepad.rightBumperWasReleased()
             BinaryAction.LEFT_STICK_BUTTON -> gamepad.leftStickButtonWasReleased()
             BinaryAction.RIGHT_STICK_BUTTON -> gamepad.rightStickButtonWasReleased()
+            BinaryAction.START -> gamepad.startWasReleased()
         }
     }
 
@@ -66,6 +68,7 @@ class BindingManager(
             BinaryAction.RIGHT_BUMPER -> gamepad.right_bumper
             BinaryAction.LEFT_STICK_BUTTON -> gamepad.left_stick_button
             BinaryAction.RIGHT_STICK_BUTTON -> gamepad.right_stick_button
+            BinaryAction.START -> gamepad.start
         }
     }
 

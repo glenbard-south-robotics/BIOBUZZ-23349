@@ -37,6 +37,12 @@ object DriveBindings {
         )
 
     @JvmField
+    var zeroHeading: BinaryBinding = BinaryBinding(
+        gamepad = GamepadId.ONE,
+        action = BinaryAction.START
+    )
+
+    @JvmField
     var drivePreciseMode: BinaryBinding =
         BinaryBinding(gamepad = GamepadId.ONE, action = BinaryAction.CROSS)
 }
