@@ -4,6 +4,7 @@ import com.pedropathing.ivy.Scheduler.schedule
 import org.firstinspires.ftc.teamcode.model.Alliance
 import org.firstinspires.ftc.teamcode.opmode.PedroCommandOpMode
 import org.firstinspires.ftc.teamcode.state.RobotState
+import org.firstinspires.ftc.teamcode.subsystems.coordinators.IntakeRampCoordinator
 import org.firstinspires.ftc.teamcode.subsystems.indicator.IndicatorConfig
 import org.firstinspires.ftc.teamcode.subsystems.indicator.Indicators
 import org.firstinspires.ftc.teamcode.subsystems.intake.Intake
@@ -24,6 +25,8 @@ abstract class BaseCompetition(
     private lateinit var shooter: Shooter
     private lateinit var indicators: Indicators
 
+    private lateinit var coordinator: IntakeRampCoordinator
+
     override fun onPedroInit() {
         this.drive.follower.setPose(RobotState.currentPose)
 
@@ -33,9 +36,10 @@ abstract class BaseCompetition(
         shooter = Shooter(hardware)
         indicators = Indicators(hardware)
 
+        coordinator = IntakeRampCoordinator(intake, ramp)
+
         schedule(drive.teleopRun(bindings))
-        schedule(intake.teleopRun(bindings))
-        schedule(ramp.teleopRun(bindings))
+        schedule(coordinator.teleopRun(bindings))
         schedule(shooter.teleopRun(bindings))
 
         schedule(
