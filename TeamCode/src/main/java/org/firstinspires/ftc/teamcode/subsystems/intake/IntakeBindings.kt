@@ -18,41 +18,34 @@ object IntakeBindings {
     var toggleIntakeForward =
         BinaryBinding(
             gamepad = GamepadId.TWO,
-            action = BinaryAction.RIGHT_BUMPER,
+            action = BinaryAction.RIGHT_STICK_BUTTON,
         )
 
     @JvmField
     var toggleIntakeReverse =
         BinaryBinding(
             gamepad = GamepadId.TWO,
-            action = BinaryAction.LEFT_BUMPER,
+            action = BinaryAction.LEFT_STICK_BUTTON,
         )
 
     @JvmField
     var toggleTransferForward =
         BinaryBinding(
             gamepad = GamepadId.TWO,
-            action = BinaryAction.DPAD_UP,
+            action = BinaryAction.DPAD_RIGHT,
         )
 
     @JvmField
     var toggleTransferReverse =
         BinaryBinding(
             gamepad = GamepadId.TWO,
-            action = BinaryAction.DPAD_DOWN,
+            action = BinaryAction.DPAD_LEFT,
         )
 
     @JvmField
     var stopIntake =
         BinaryBinding(
             gamepad = GamepadId.TWO,
-            action = BinaryAction.CROSS,
-        )
-
-    @JvmField
-    var toggleIntakePosition =
-        BinaryBinding(
-            gamepad = GamepadId.ONE,
-            action = BinaryAction.TRIANGLE,
+            action = BinaryAction.DPAD_DOWN,
         )
 }

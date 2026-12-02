@@ -18,19 +18,33 @@ class Turret(
             this.direction = TurretConfig.turretDirection
         }
 
-    var mode = TurretMode.HOME
+    var mode = TurretMode.AUTO_AIM_CLOSEST
         private set
 
     fun setTurretServoPosition(angleDegrees: Double) {
-        val clampedAngle =
-            angleDegrees.coerceIn(
-                -TurretConfig.turretMaxAngleRight,
-                TurretConfig.turretMaxAngleLeft,
-            )
+        val clampedAngle = angleDegrees.coerceIn(
+            -TurretConfig.turretMaxAngleRight,
+            TurretConfig.turretMaxAngleLeft,
+        )
 
         val servoPosition =
             (clampedAngle + TurretConfig.turretMaxAngleRight) / (TurretConfig.turretMaxAngleRight + TurretConfig.turretMaxAngleLeft)
         turretServo.position = servoPosition.coerceIn(0.0, 1.0)
+    }
+
+    fun getClosestTarget(
+        robotPose: Pose,
+        alliance: Alliance,
+    ): Pose {
+        val closeHive =
+            if (alliance == Alliance.RED) TurretConfig.redHiveClosePose else TurretConfig.blueHiveClosePose
+        val farHive =
+            if (alliance == Alliance.RED) TurretConfig.redHiveFarPose else TurretConfig.blueHiveFarPose
+
+        val distClose = hypot(closeHive.x() - robotPose.x(), closeHive.y() - robotPose.y())
+        val distFar = hypot(farHive.x() - robotPose.x(), farHive.y() - robotPose.y())
+
+        return if (distClose <= distFar) closeHive else farHive
     }
 
     fun aimAtTarget(
@@ -54,47 +68,40 @@ class Turret(
         robotPose: Pose,
         alliance: Alliance,
     ) {
-        val closeHive =
-            if (alliance == Alliance.RED) TurretConfig.redHiveClosePose else TurretConfig.blueHiveClosePose
-        val farHive =
-            if (alliance == Alliance.RED) TurretConfig.redHiveFarPose else TurretConfig.blueHiveFarPose
-
-        val distClose = hypot(closeHive.x() - robotPose.x(), closeHive.y() - robotPose.y())
-        val distFar = hypot(farHive.x() - robotPose.x(), farHive.y() - robotPose.y())
-
-        val target = if (distClose <= distFar) closeHive else farHive
+        val target = getClosestTarget(robotPose, alliance)
         aimAtTarget(robotPose, target)
     }
 
-    fun home() =
-        Commands.instant {
-            mode = TurretMode.HOME
-            setTurretServoPosition(0.0)
-        }
+    fun home() = Commands.instant {
+        mode = TurretMode.HOME
+        setTurretServoPosition(0.0)
+    }
 
     fun autoAimCommand(
         currentPoseSupplier: () -> Pose,
         alliance: Alliance,
-    ): Command =
-        Commands.infinite {
-            updateAutoAim(currentPoseSupplier(), alliance)
-        }
+    ): Command = Commands.infinite {
+        updateAutoAim(currentPoseSupplier(), alliance)
+    }
+
 
     fun teleopRun(
         bindingManager: BindingManager,
         currentPoseSupplier: () -> Pose,
         alliance: Alliance,
-    ): Command =
-        Commands.infinite {
-            if (bindingManager.binaryWasPressed(TurretBindings.goHome)) {
-                mode = TurretMode.HOME
-                setTurretServoPosition(0.0)
-            } else if (bindingManager.binaryWasPressed(TurretBindings.enableAutoAim)) {
-                mode = TurretMode.AUTO_AIM_CLOSEST
-            }
-
-            if (mode == TurretMode.AUTO_AIM_CLOSEST) {
-                updateAutoAim(currentPoseSupplier(), alliance)
+    ): Command = Commands.infinite {
+        if (bindingManager.binaryWasPressed(TurretBindings.toggleTurretMode)) {
+            mode = if (mode == TurretMode.AUTO_AIM_CLOSEST) {
+                TurretMode.HOME
+            } else {
+                TurretMode.AUTO_AIM_CLOSEST
             }
         }
+
+        if (mode == TurretMode.AUTO_AIM_CLOSEST) {
+            updateAutoAim(currentPoseSupplier(), alliance)
+        } else {
+            setTurretServoPosition(0.0)
+        }
+    }
 }

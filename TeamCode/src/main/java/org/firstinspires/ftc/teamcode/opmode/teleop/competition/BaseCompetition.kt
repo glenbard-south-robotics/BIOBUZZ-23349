@@ -1,9 +1,12 @@
 package org.firstinspires.ftc.teamcode.opmode.teleop.competition
 
 import com.pedropathing.ivy.Scheduler.schedule
+import com.pedropathing.ivy.commands.Commands.infinite
 import org.firstinspires.ftc.teamcode.model.Alliance
 import org.firstinspires.ftc.teamcode.opmode.PedroCommandOpMode
 import org.firstinspires.ftc.teamcode.state.RobotState
+import org.firstinspires.ftc.teamcode.subsystems.coordinators.DriverAutomationBindings
+import org.firstinspires.ftc.teamcode.subsystems.coordinators.DriverAutomations
 import org.firstinspires.ftc.teamcode.subsystems.coordinators.IntakeRampCoordinator
 import org.firstinspires.ftc.teamcode.subsystems.indicator.IndicatorConfig
 import org.firstinspires.ftc.teamcode.subsystems.indicator.Indicators
@@ -26,6 +29,7 @@ abstract class BaseCompetition(
     private lateinit var indicators: Indicators
 
     private lateinit var coordinator: IntakeRampCoordinator
+    private lateinit var automations: DriverAutomations
 
     override fun onPedroInit() {
         this.drive.follower.setPose(RobotState.currentPose)
@@ -37,10 +41,24 @@ abstract class BaseCompetition(
         indicators = Indicators(hardware)
 
         coordinator = IntakeRampCoordinator(intake, ramp)
+        automations = DriverAutomations(intake, coordinator, shooter)
 
         schedule(drive.teleopRun(bindings))
         schedule(coordinator.teleopRun(bindings))
         schedule(shooter.teleopRun(bindings))
+
+        schedule(
+            infinite {
+                if (bindings.binaryWasPressed(DriverAutomationBindings.scoreMacro)) {
+                    automations.shoot().schedule()
+                }
+                if (bindings.binaryWasPressed(DriverAutomationBindings.intakeMacro)) {
+                    automations.intakeSequence().schedule()
+                }
+                if (bindings.binaryWasPressed(DriverAutomationBindings.stowMacro)) {
+                    automations.stowSequence().schedule()
+                }
+            })
 
         schedule(
             turret.teleopRun(
@@ -54,7 +72,7 @@ abstract class BaseCompetition(
             shooter.autoTrackHoodCommand(
                 currentPoseSupplier = { drive.follower.pose() },
                 targetPoseSupplier = {
-                    if (currentAlliance == Alliance.RED) TurretConfig.redHiveClosePose else TurretConfig.blueHiveClosePose
+                    turret.getClosestTarget(drive.follower.pose(), currentAlliance)
                 },
             ),
         )
@@ -65,15 +83,14 @@ abstract class BaseCompetition(
         val isTurretLocked = turret.mode == TurretMode.AUTO_AIM_CLOSEST
         val isElementLoaded = intake.isElementDetectedAtBottom()
 
-        val statusColor =
-            when {
-                isFlywheelReady && isTurretLocked -> IndicatorConfig.READY_TO_SHOOT
-                isElementLoaded -> IndicatorConfig.INTAKE_FULL
-                intake.intakeState == IntakeState.REVERSE -> IndicatorConfig.ERROR_OR_REVERSE
-                shooter.flywheelState == FlywheelState.SPINNING -> IndicatorConfig.TELEOP_FLYWHEEL_SPINNING
-                turret.mode == TurretMode.AUTO_AIM_CLOSEST -> IndicatorConfig.TELEOP_TURRET_AUTO_AIM
-                else -> IndicatorConfig.allianceDefault(currentAlliance)
-            }
+        val statusColor = when {
+            isFlywheelReady && isTurretLocked -> IndicatorConfig.READY_TO_SHOOT
+            isElementLoaded -> IndicatorConfig.INTAKE_FULL
+            intake.intakeState == IntakeState.REVERSE -> IndicatorConfig.ERROR_OR_REVERSE
+            shooter.flywheelState == FlywheelState.SPINNING -> IndicatorConfig.TELEOP_FLYWHEEL_SPINNING
+            turret.mode == TurretMode.AUTO_AIM_CLOSEST -> IndicatorConfig.TELEOP_TURRET_AUTO_AIM
+            else -> IndicatorConfig.allianceDefault(currentAlliance)
+        }
 
         indicators.set(statusColor)
     }

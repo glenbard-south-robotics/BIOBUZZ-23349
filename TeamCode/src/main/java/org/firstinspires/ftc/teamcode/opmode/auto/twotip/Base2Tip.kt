@@ -108,7 +108,7 @@ abstract class Base2Tip(
                 shooter.autoTrackHoodCommand(
                     currentPoseSupplier = { drive.follower.pose() },
                     targetPoseSupplier = {
-                        if (alliance == Alliance.RED) TurretConfig.redHiveClosePose else TurretConfig.blueHiveClosePose
+                        turret.getClosestTarget(drive.follower.pose(), alliance)
                     },
                 ),
                 sequential(

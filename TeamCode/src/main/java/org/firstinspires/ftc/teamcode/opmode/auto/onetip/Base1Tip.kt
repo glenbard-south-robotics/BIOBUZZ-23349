@@ -22,7 +22,7 @@ import org.firstinspires.ftc.teamcode.subsystems.ramp.Ramp
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Shooter
 import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterConfig
 import org.firstinspires.ftc.teamcode.subsystems.turret.Turret
-import org.firstinspires.ftc.teamcode.subsystems.turret.TurretConfig
+
 import kotlin.math.abs
 
 private enum class Status {
@@ -85,7 +85,7 @@ abstract class Base1Tip(
                 shooter.autoTrackHoodCommand(
                     currentPoseSupplier = { drive.follower.pose() },
                     targetPoseSupplier = {
-                        if (alliance == Alliance.RED) TurretConfig.redHiveClosePose else TurretConfig.blueHiveClosePose
+                        turret.getClosestTarget(drive.follower.pose(), alliance)
                     },
                 ),
                 sequential(
