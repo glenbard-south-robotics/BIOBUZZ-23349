@@ -14,9 +14,11 @@ import com.pedropathing.paths.Path
 import org.firstinspires.ftc.teamcode.model.Alliance
 import org.firstinspires.ftc.teamcode.opmode.PedroCommandOpMode
 import org.firstinspires.ftc.teamcode.state.RobotState
+import org.firstinspires.ftc.teamcode.subsystems.coordinators.IntakeRampCoordinator
 import org.firstinspires.ftc.teamcode.subsystems.indicator.IndicatorConfig
 import org.firstinspires.ftc.teamcode.subsystems.indicator.Indicators
 import org.firstinspires.ftc.teamcode.subsystems.intake.Intake
+import org.firstinspires.ftc.teamcode.subsystems.ramp.Ramp
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Shooter
 import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterConfig
 import org.firstinspires.ftc.teamcode.subsystems.turret.Turret
@@ -24,11 +26,7 @@ import org.firstinspires.ftc.teamcode.subsystems.turret.TurretConfig
 import kotlin.math.abs
 
 private enum class Status {
-    IDLE,
-    TRAVELING,
-    WAITING_FOR_FLYWHEEL,
-    FIRING,
-    DONE,
+    IDLE, TRAVELING, WAITING_FOR_FLYWHEEL, FIRING, DONE,
 }
 
 abstract class Base1Tip(
@@ -43,32 +41,39 @@ abstract class Base1Tip(
     private lateinit var shooter: Shooter
     private lateinit var turret: Turret
     private lateinit var intake: Intake
+    private lateinit var ramp: Ramp
     private lateinit var indicators: Indicators
+
+    private lateinit var coordinator: IntakeRampCoordinator
 
     override fun onPedroInit() {
         shooter = Shooter(hardware)
         turret = Turret(hardware)
         intake = Intake(hardware)
+        ramp = Ramp(hardware)
         indicators = Indicators(hardware)
+
+        coordinator = IntakeRampCoordinator(intake, ramp)
 
         drive.follower.setPose(startPose)
     }
 
-    fun shoot(): CommandBuilder =
-        sequential(
-            instant { status = Status.WAITING_FOR_FLYWHEEL },
-            race(
-                waitUntil { abs(ShooterConfig.flywheelVelocity - shooter.getFlywheelVelocity()) <= 50 },
-                waitMs(1500.0),
-            ), // make sure the flywheel is at speed
-            instant { status = Status.FIRING },
-            intake.intakeForward(),
-            intake.openGate(),
-            waitMs(2000.0),
-            intake.closeGate(),
-            intake.intakeOff(),
-            instant { status = Status.IDLE },
-        )
+    fun shoot(): CommandBuilder = sequential(
+        instant { status = Status.WAITING_FOR_FLYWHEEL },
+        race(
+            waitUntil { abs(ShooterConfig.flywheelVelocity - shooter.getFlywheelVelocity()) <= 50 },
+            waitMs(1500.0),
+        ), // make sure the flywheel is at speed
+        instant { status = Status.FIRING },
+        intake.intakeForward(),
+        intake.transferForward(),
+        intake.openGate(),
+        waitMs(2000.0),
+        intake.closeGate(),
+        intake.intakeOff(),
+        intake.transferOff(),
+        instant { status = Status.IDLE },
+    )
 
     override fun onPedroStart() {
         schedule(

@@ -12,10 +12,12 @@ import com.pedropathing.paths.Path
 import org.firstinspires.ftc.teamcode.model.Alliance
 import org.firstinspires.ftc.teamcode.opmode.PedroCommandOpMode
 import org.firstinspires.ftc.teamcode.state.RobotState
+import org.firstinspires.ftc.teamcode.subsystems.coordinators.IntakeRampCoordinator
 import org.firstinspires.ftc.teamcode.subsystems.indicator.IndicatorConfig
 import org.firstinspires.ftc.teamcode.subsystems.indicator.Indicators
 import org.firstinspires.ftc.teamcode.subsystems.intake.Intake
 import org.firstinspires.ftc.teamcode.subsystems.ramp.Ramp
+import org.firstinspires.ftc.teamcode.subsystems.ramp.RampState
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Shooter
 import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterConfig
 import org.firstinspires.ftc.teamcode.subsystems.turret.Turret
@@ -23,10 +25,7 @@ import org.firstinspires.ftc.teamcode.subsystems.turret.TurretConfig
 import kotlin.math.abs
 
 enum class Base2TipStatus {
-    IDLE,
-    FLOWERS,
-    SCORING,
-    PARKED,
+    IDLE, FLOWERS, SCORING, PARKED,
 }
 
 abstract class Base2Tip(
@@ -46,6 +45,8 @@ abstract class Base2Tip(
     private lateinit var ramp: Ramp
     private lateinit var indicators: Indicators
 
+    private lateinit var coordinator: IntakeRampCoordinator
+
     override fun onPedroInit() {
         turret = Turret(hardware)
         shooter = Shooter(hardware)
@@ -53,43 +54,48 @@ abstract class Base2Tip(
         ramp = Ramp(hardware)
         indicators = Indicators(hardware)
 
+        coordinator = IntakeRampCoordinator(intake, ramp)
+
         val startingPose = startToFlower.get(0.0) // t = 0 is the start of the path
 
         drive.follower.setPose(startingPose)
     }
 
-    fun shoot(): CommandBuilder =
-        sequential(
-            instant { status = Base2TipStatus.SCORING },
-            race(
-                waitUntil { abs(ShooterConfig.flywheelVelocity - shooter.getFlywheelVelocity()) <= 50 },
-                waitMs(1500.0),
-            ), // make sure the flywheel is at speed
-            intake.intakeForward(),
-            intake.openGate(),
-            waitMs(2000.0),
-            intake.closeGate(),
-            intake.intakeOff(),
-            instant { status = Base2TipStatus.IDLE },
-        )
+    fun shoot(): CommandBuilder = sequential(
+        instant { status = Base2TipStatus.SCORING },
+        race(
+            waitUntil { abs(ShooterConfig.flywheelVelocity - shooter.getFlywheelVelocity()) <= 50 },
+            waitMs(1500.0),
+        ), // make sure the flywheel is at speed
+        intake.intakeForward(),
+        intake.transferForward(),
+        intake.openGate(),
+        waitMs(2000.0),
+        intake.closeGate(),
+        intake.intakeOff(),
+        intake.transferOff(),
+        instant { status = Base2TipStatus.IDLE },
+    )
 
-    fun flower(flowerPath: Path): CommandBuilder =
-        sequential(
-            instant { status = Base2TipStatus.FLOWERS },
-            ramp.lowerRamp(),
-            intake.intakeForward(),
-            drive.follow(flowerPath),
-            waitMs(2000.0),
-            parallel(
-                intake.intakeOff(),
-                drive.follow(flowerPath.reverseTangent()), // back out of the flower
-                sequential(
-                    waitMs(1000.0), // wait so the ramp doesn't get caught on the flower
-                    ramp.raiseRamp(),
-                ),
+    fun flower(flowerPath: Path): CommandBuilder = sequential(
+        instant { status = Base2TipStatus.FLOWERS },
+        coordinator.lowerRampCommand(),
+        intake.intakeForward(),
+        drive.follow(flowerPath),
+        parallel(
+            waitUntil { intake.isElementDetectedAtBottom() },
+            waitMs(2000.0) // wait 2 seconds, or until an element is detected at the bottom.
+        ),
+        parallel(
+            intake.intakeOff(),
+            drive.follow(flowerPath.reverseTangent()), // back out of the flower
+            sequential(
+                waitMs(1000.0), // crude wait so the ramp doesn't get caught on the flower
+                coordinator.raiseRampCommand(),
             ),
-            instant { status = Base2TipStatus.IDLE },
-        )
+        ),
+        instant { status = Base2TipStatus.IDLE },
+    )
 
     override fun onPedroStart() {
         indicators.set(IndicatorConfig.allianceDefault(alliance))
@@ -107,7 +113,7 @@ abstract class Base2Tip(
                     },
                 ),
                 sequential(
-                    intake.lowerIntake(),
+                    coordinator.lowerIntakeCommand(),
                     shooter.spinUp(),
                     shoot(),
                     drive.follow(startToFlower), // go to the flower
@@ -119,6 +125,7 @@ abstract class Base2Tip(
                     drive.follow(scoreToFlower.reverseTangent()), // go back to scoring
                     shoot(),
                     drive.follow(scoreToPark), // park
+                    coordinator.raiseIntakeCommand(),
                     parallel(
                         drive.hold(scoreToPark.endPose()),
                         instant { status = Base2TipStatus.PARKED },
