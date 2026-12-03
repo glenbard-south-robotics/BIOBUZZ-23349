@@ -7,15 +7,15 @@ import org.firstinspires.ftc.teamcode.model.Alliance
 import org.firstinspires.ftc.teamcode.util.FieldMirror
 import org.firstinspires.ftc.teamcode.opmode.auto.twotip.Base2TipConfig as C
 
-val blueStart = FieldMirror.mirrorPose(C.start)
-val blueStartingFlower = FieldMirror.mirrorPose(C.startingFlower)
-val blueInStartingFlower = FieldMirror.mirrorPose(C.inStartingFlower)
+val blueStart = FieldMirror.mirrorPose(C.startAudienceRed)
+val blueStartingFlower = FieldMirror.mirrorPose(C.audienceFlowerRed)
+val blueInStartingFlower = FieldMirror.mirrorPose(C.inAudienceFlowerRed)
 
-val blueScore = FieldMirror.mirrorPose(C.score)
-val blueScoreControl = FieldMirror.mirrorPose(C.scoreControl)
-val blueScoringFlower = FieldMirror.mirrorPose(C.scoringFlower)
-val blueInScoringFlower = FieldMirror.mirrorPose(C.inScoringFlower)
-val bluePark = FieldMirror.mirrorPose(C.park)
+val blueScore = FieldMirror.mirrorPose(C.scoreAudienceRed)
+val blueScoreControl = FieldMirror.mirrorPose(C.scoreAudienceControlRed)
+val blueScoringFlower = FieldMirror.mirrorPose(C.farFlowerRed)
+val blueInScoringFlower = FieldMirror.mirrorPose(C.inFarFlowerRed)
+val bluePark = FieldMirror.mirrorPose(C.parkRedFar)
 
 val blueStartToStartingFlower: Path =
     Paths.line(blueStart, blueStartingFlower).linear(blueStart, blueStartingFlower)
