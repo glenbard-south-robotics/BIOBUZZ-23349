@@ -19,13 +19,13 @@ object TurretConfig {
     var turretMaxAngleRight = 180.0
 
     @JvmField
-    var redHiveClosePose = Pose(58.75, 52.75)
+    var redHiveAudiencePose = Pose(58.75, 52.75)
 
     @JvmField
     var redHiveFarPose = Pose(58.75, 88.75)
 
     @JvmField
-    var blueHiveClosePose = Pose(85.75, 52.75)
+    var blueHiveAudiencePose = Pose(85.75, 52.75)
 
     @JvmField
     var blueHiveFarPose = Pose(85.75, 88.75)

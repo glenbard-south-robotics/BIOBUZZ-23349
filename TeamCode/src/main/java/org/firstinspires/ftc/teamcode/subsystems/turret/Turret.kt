@@ -38,7 +38,7 @@ class Turret(
         alliance: Alliance,
     ): Pose {
         val closeHive =
-            if (alliance == Alliance.RED) TurretConfig.redHiveClosePose else TurretConfig.blueHiveClosePose
+            if (alliance == Alliance.RED) TurretConfig.redHiveAudiencePose else TurretConfig.blueHiveAudiencePose
         val farHive =
             if (alliance == Alliance.RED) TurretConfig.redHiveFarPose else TurretConfig.blueHiveFarPose
 

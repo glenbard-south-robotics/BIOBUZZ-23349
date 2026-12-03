@@ -15,6 +15,12 @@ object IntakeBindings {
         )
 
     @JvmField
+    var toggleIntakePosition = BinaryBinding(
+        gamepad = GamepadId.TWO,
+        action = BinaryAction.START
+    )
+
+    @JvmField
     var toggleIntakeForward =
         BinaryBinding(
             gamepad = GamepadId.TWO,

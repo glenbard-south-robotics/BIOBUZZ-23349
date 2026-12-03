@@ -11,18 +11,17 @@ import org.firstinspires.ftc.teamcode.subsystems.indicator.IndicatorConfig
 import org.firstinspires.ftc.teamcode.subsystems.indicator.Indicators
 
 abstract class BasePark(
-    val start: Pose,
-    val park: Pose,
+    val points: List<Pose>,
     val alliance: Alliance,
 ) : PedroCommandOpMode() {
-    fun parkPath(): Path = Paths.line(start, park).linear(start, park)
+    fun parkPath(): Path = Paths.line(points[0], points[1]).linear(points[0], points[1])
 
     private lateinit var indicators: Indicators
 
     override fun onPedroInit() {
         indicators = Indicators(hardware)
 
-        drive.follower.setPose(start)
+        drive.follower.setPose(points[0])
     }
 
     override fun onPedroStart() {
@@ -30,7 +29,7 @@ abstract class BasePark(
 
         sequential(
             drive.follow(parkPath()),
-            drive.hold(park),
+            drive.hold(points[1]),
         ).schedule()
     }
 
