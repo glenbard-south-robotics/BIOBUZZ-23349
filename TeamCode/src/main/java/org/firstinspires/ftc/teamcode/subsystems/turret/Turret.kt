@@ -13,13 +13,14 @@ import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.hypot
 
-
 class Turret(
     hardwareManager: HardwareManager,
 ) {
     private val turretServo =
-        hardwareManager.requireHardware<ServoImplEx>(TurretConfig.turretServoName)
-            .applyAxonSettings().apply {
+        hardwareManager
+            .requireHardware<ServoImplEx>(TurretConfig.turretServoName)
+            .applyAxonSettings()
+            .apply {
                 this.direction = TurretConfig.turretDirection
             }
 
@@ -40,10 +41,11 @@ class Turret(
         val compensatedAngle =
             angleDegrees + (lastDirectionSign * TurretConfig.backlashOffsetDegrees)
 
-        val clampedAngle = compensatedAngle.coerceIn(
-            -TurretConfig.turretMaxAngleLeft,
-            TurretConfig.turretMaxAngleRight,
-        )
+        val clampedAngle =
+            compensatedAngle.coerceIn(
+                -TurretConfig.turretMaxAngleLeft,
+                TurretConfig.turretMaxAngleRight,
+            )
 
         val servoPosition =
             (clampedAngle + TurretConfig.turretMaxAngleLeft) / (TurretConfig.turretMaxAngleLeft + TurretConfig.turretMaxAngleRight)
@@ -91,35 +93,39 @@ class Turret(
         aimAtTarget(robotPose, target)
     }
 
-    fun home() = Commands.instant {
-        mode = TurretMode.HOME
-        turretServo.setPositionAxonPwm(1500.0)
-    }
+    fun home() =
+        Commands.instant {
+            mode = TurretMode.HOME
+            turretServo.setPositionAxonPwm(1500.0)
+        }
 
     fun autoAimCommand(
         currentPoseSupplier: () -> Pose,
         alliance: Alliance,
-    ): Command = Commands.infinite {
-        updateAutoAim(currentPoseSupplier(), alliance)
-    }
+    ): Command =
+        Commands.infinite {
+            updateAutoAim(currentPoseSupplier(), alliance)
+        }
 
     fun teleopRun(
         bindingManager: BindingManager,
         currentPoseSupplier: () -> Pose,
         alliance: Alliance,
-    ): Command = Commands.infinite {
-        if (bindingManager.binaryWasPressed(TurretBindings.toggleTurretMode)) {
-            mode = if (mode == TurretMode.AUTO_AIM_CLOSEST) {
-                TurretMode.HOME
+    ): Command =
+        Commands.infinite {
+            if (bindingManager.binaryWasPressed(TurretBindings.toggleTurretMode)) {
+                mode =
+                    if (mode == TurretMode.AUTO_AIM_CLOSEST) {
+                        TurretMode.HOME
+                    } else {
+                        TurretMode.AUTO_AIM_CLOSEST
+                    }
+            }
+
+            if (mode == TurretMode.AUTO_AIM_CLOSEST) {
+                updateAutoAim(currentPoseSupplier(), alliance)
             } else {
-                TurretMode.AUTO_AIM_CLOSEST
+                turretServo.setPositionAxonPwm(1500.0)
             }
         }
-
-        if (mode == TurretMode.AUTO_AIM_CLOSEST) {
-            updateAutoAim(currentPoseSupplier(), alliance)
-        } else {
-            turretServo.setPositionAxonPwm(1500.0)
-        }
-    }
 }

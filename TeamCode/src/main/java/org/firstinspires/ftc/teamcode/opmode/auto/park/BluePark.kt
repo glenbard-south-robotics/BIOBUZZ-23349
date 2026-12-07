@@ -15,29 +15,35 @@ val startFarFlowerBlue: Pose = poseFactory.of(133.750, 83.750, 180.0)
 val parkAudienceBlue: Pose = poseFactory.of(130.750, 26.750, 180.0)
 val parkFarBlue: Pose = poseFactory.of(130.750, 45.750, 180.0)
 
-fun parkLinear(start: Pose, end: Pose): Path = Paths.line(start, end).linear(start, end)
+fun parkLinear(
+    start: Pose,
+    end: Pose,
+): Path = Paths.line(start, end).linear(start, end)
 
-@Autonomous(name =  "BlueParkAudienceFlowerToAudience", group = "BluePark")
-class BlueParkAudienceFlowerToAudience : BasePark(
-    parkPath = parkLinear(startAudienceFlowerBlue, parkAudienceBlue),
-    alliance = Alliance.BLUE
-)
+@Autonomous(name = "BlueParkAudienceFlowerToAudience", group = "BluePark")
+class BlueParkAudienceFlowerToAudience :
+    BasePark(
+        parkPath = parkLinear(startAudienceFlowerBlue, parkAudienceBlue),
+        alliance = Alliance.BLUE,
+    )
 
-@Autonomous(name =  "BlueParkFarFlowerToAudience", group = "BluePark")
-class BlueParkFarFlowerToAudience : BasePark(
-    parkPath = parkLinear(startFarFlowerBlue, parkAudienceBlue),
-    alliance = Alliance.BLUE
-)
+@Autonomous(name = "BlueParkFarFlowerToAudience", group = "BluePark")
+class BlueParkFarFlowerToAudience :
+    BasePark(
+        parkPath = parkLinear(startFarFlowerBlue, parkAudienceBlue),
+        alliance = Alliance.BLUE,
+    )
 
-@Autonomous(name =  "BlueParkAudienceFlowerToFar", group = "BluePark")
-class BlueParkAudienceFlowerToFar : BasePark(
-    parkPath = parkLinear(startAudienceFlowerBlue, parkFarBlue),
-    alliance = Alliance.BLUE
-)
+@Autonomous(name = "BlueParkAudienceFlowerToFar", group = "BluePark")
+class BlueParkAudienceFlowerToFar :
+    BasePark(
+        parkPath = parkLinear(startAudienceFlowerBlue, parkFarBlue),
+        alliance = Alliance.BLUE,
+    )
 
-@Autonomous(name =  "BlueParkFarFlowerToFar", group = "BluePark")
-class BlueParkFarFlowerToFar : BasePark(
-    parkPath = parkLinear(startFarFlowerBlue, parkFarBlue),
-    alliance = Alliance.BLUE
-)
-
+@Autonomous(name = "BlueParkFarFlowerToFar", group = "BluePark")
+class BlueParkFarFlowerToFar :
+    BasePark(
+        parkPath = parkLinear(startFarFlowerBlue, parkFarBlue),
+        alliance = Alliance.BLUE,
+    )

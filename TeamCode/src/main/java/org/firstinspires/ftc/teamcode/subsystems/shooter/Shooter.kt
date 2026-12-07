@@ -22,8 +22,10 @@ class Shooter(
         }
 
     private val hoodServo =
-        hardwareManager.requireHardware<ServoImplEx>(ShooterConfig.hoodServoName)
-            .applyAxonSettings().apply {
+        hardwareManager
+            .requireHardware<ServoImplEx>(ShooterConfig.hoodServoName)
+            .applyAxonSettings()
+            .apply {
                 direction = ShooterConfig.hoodServoDirection
             }
 
@@ -43,10 +45,11 @@ class Shooter(
     }
 
     fun setHoodPosition(position: Double) {
-        val clampedPosition = position.coerceIn(
-            ShooterConfig.hoodMaxAnglePosition,
-            ShooterConfig.hoodMinAnglePosition,
-        )
+        val clampedPosition =
+            position.coerceIn(
+                ShooterConfig.hoodMaxAnglePosition,
+                ShooterConfig.hoodMinAnglePosition,
+            )
         hoodServo.position = clampedPosition
     }
 
@@ -69,32 +72,37 @@ class Shooter(
         setHoodPosition(targetHoodPosition)
     }
 
-    fun spinUp(): Command = Commands.instant {
-        setFlywheelVelocity(ShooterConfig.flywheelVelocity)
-    }
+    fun spinUp(): Command =
+        Commands.instant {
+            setFlywheelVelocity(ShooterConfig.flywheelVelocity)
+        }
 
-    fun stopFlywheel(): Command = Commands.instant {
-        setFlywheelVelocity(0.0)
-    }
+    fun stopFlywheel(): Command =
+        Commands.instant {
+            setFlywheelVelocity(0.0)
+        }
 
-    fun setHoodAngle(position: Double): Command = Commands.instant {
-        setHoodPosition(position)
-    }
+    fun setHoodAngle(position: Double): Command =
+        Commands.instant {
+            setHoodPosition(position)
+        }
 
     fun autoTrackHoodCommand(
         currentPoseSupplier: () -> Pose,
         targetPoseSupplier: () -> Pose,
-    ): Command = Commands.infinite {
-        updateHoodByDistance(currentPoseSupplier(), targetPoseSupplier())
-    }
+    ): Command =
+        Commands.infinite {
+            updateHoodByDistance(currentPoseSupplier(), targetPoseSupplier())
+        }
 
-    fun teleopRun(bindingManager: BindingManager): Command = Commands.infinite {
-        if (bindingManager.binaryWasPressed(ShooterBindings.toggleFlywheel)) {
-            if (flywheelState == FlywheelState.OFF) {
-                setFlywheelVelocity(ShooterConfig.flywheelVelocity)
-            } else {
-                setFlywheelVelocity(0.0)
+    fun teleopRun(bindingManager: BindingManager): Command =
+        Commands.infinite {
+            if (bindingManager.binaryWasPressed(ShooterBindings.toggleFlywheel)) {
+                if (flywheelState == FlywheelState.OFF) {
+                    setFlywheelVelocity(ShooterConfig.flywheelVelocity)
+                } else {
+                    setFlywheelVelocity(0.0)
+                }
             }
         }
-    }
 }

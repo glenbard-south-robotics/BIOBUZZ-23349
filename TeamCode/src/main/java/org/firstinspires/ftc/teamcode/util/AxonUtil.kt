@@ -13,7 +13,6 @@ fun ServoImplEx.applyAxonSettings(): ServoImplEx {
     return this
 }
 
-
 fun ServoImplEx.setPositionAxonPwm(pwm: Double) {
     position = ((pwm - 500.0) / 2000.0).coerceIn(0.0, 1.0)
 }

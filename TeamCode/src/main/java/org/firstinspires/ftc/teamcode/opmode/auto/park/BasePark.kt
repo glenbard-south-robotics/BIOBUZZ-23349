@@ -12,7 +12,6 @@ abstract class BasePark(
     val parkPath: Path,
     val alliance: Alliance,
 ) : PedroCommandOpMode() {
-
     private lateinit var indicators: Indicators
 
     override fun onPedroInit() {

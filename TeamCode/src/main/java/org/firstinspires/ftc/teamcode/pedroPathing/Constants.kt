@@ -36,13 +36,13 @@ object Constants {
         PinpointConfig({ c: PinpointConfig? ->
             c!!.name.set("pinpoint")
             c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD)
-            c.xPodOffset.set(-6.592048584945558);
-            c.yPodOffset.set(-3.284029021976501);
-            c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
-            c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
-            c.globalDistanceUnit.set(DistanceUnit.INCH);
-            c.offsetUnits.set(DistanceUnit.INCH);
-           })
+            c.xPodOffset.set(-6.592048584945558)
+            c.yPodOffset.set(-3.284029021976501)
+            c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD)
+            c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED)
+            c.globalDistanceUnit.set(DistanceUnit.INCH)
+            c.offsetUnits.set(DistanceUnit.INCH)
+        })
 
     @JvmStatic
     var foresightConfig: ForesightConfig =

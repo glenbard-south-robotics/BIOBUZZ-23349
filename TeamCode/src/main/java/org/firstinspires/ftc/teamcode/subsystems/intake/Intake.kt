@@ -5,8 +5,6 @@ import com.pedropathing.ivy.CommandBuilder
 import com.pedropathing.ivy.commands.Commands
 import com.qualcomm.robotcore.hardware.ColorRangeSensor
 import com.qualcomm.robotcore.hardware.DcMotorEx
-import com.qualcomm.robotcore.hardware.PwmControl
-import com.qualcomm.robotcore.hardware.Servo
 import com.qualcomm.robotcore.hardware.ServoImplEx
 import org.firstinspires.ftc.teamcode.state.managers.HardwareManager
 import org.firstinspires.ftc.teamcode.state.managers.bindings.BindingManager
@@ -18,7 +16,6 @@ class Intake(
     private val intakeMotor =
         hardwareManager.requireHardware<DcMotorEx>(IntakeConfig.intakeMotorName).apply {
             direction = IntakeConfig.intakeMotorDirection.toDcMotorDirection()
-
         }
 
     private val transferMotor =
@@ -31,7 +28,8 @@ class Intake(
     private val leftIntakeServo =
         hardwareManager.requireHardware<ServoImplEx>(IntakeConfig.leftServoName).applyAxonSettings()
     private val rightIntakeServo =
-        hardwareManager.requireHardware<ServoImplEx>(IntakeConfig.rightServoName)
+        hardwareManager
+            .requireHardware<ServoImplEx>(IntakeConfig.rightServoName)
             .applyAxonSettings()
 
     private val bottomColorSensor =
@@ -61,34 +59,38 @@ class Intake(
 
     fun setIntakeState(state: IntakeState) {
         this.intakeState = state
-        intakeMotor.power = when (state) {
-            IntakeState.FORWARD -> IntakeConfig.intakeMotorForwardPower
-            IntakeState.REVERSE -> IntakeConfig.intakeMotorReversePower
-            IntakeState.OFF -> 0.0
-        }
+        intakeMotor.power =
+            when (state) {
+                IntakeState.FORWARD -> IntakeConfig.intakeMotorForwardPower
+                IntakeState.REVERSE -> IntakeConfig.intakeMotorReversePower
+                IntakeState.OFF -> 0.0
+            }
     }
 
     fun setIntakePosition(position: IntakePosition) {
         this.intakePosition = position
 
-        leftIntakeServo.position = when (intakePosition) {
-            IntakePosition.UP -> IntakeConfig.intakeUpPosition
-            IntakePosition.DOWN -> IntakeConfig.intakeDownPosition
-        }
+        leftIntakeServo.position =
+            when (intakePosition) {
+                IntakePosition.UP -> IntakeConfig.intakeUpPosition
+                IntakePosition.DOWN -> IntakeConfig.intakeDownPosition
+            }
 
-        rightIntakeServo.position = when (intakePosition) {
-            IntakePosition.UP -> IntakeConfig.intakeUpPosition
-            IntakePosition.DOWN -> IntakeConfig.intakeDownPosition
-        }
+        rightIntakeServo.position =
+            when (intakePosition) {
+                IntakePosition.UP -> IntakeConfig.intakeUpPosition
+                IntakePosition.DOWN -> IntakeConfig.intakeDownPosition
+            }
     }
 
     fun setTransferState(state: IntakeState) {
         this.transferState = state
-        transferMotor.power = when (state) {
-            IntakeState.FORWARD -> IntakeConfig.transferMotorForwardPower
-            IntakeState.REVERSE -> IntakeConfig.transferMotorReversePower
-            IntakeState.OFF -> 0.0
-        }
+        transferMotor.power =
+            when (state) {
+                IntakeState.FORWARD -> IntakeConfig.transferMotorForwardPower
+                IntakeState.REVERSE -> IntakeConfig.transferMotorReversePower
+                IntakeState.OFF -> 0.0
+            }
     }
 
     fun stop() {

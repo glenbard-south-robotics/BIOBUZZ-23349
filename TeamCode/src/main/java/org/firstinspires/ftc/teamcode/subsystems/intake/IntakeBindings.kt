@@ -17,16 +17,17 @@ object IntakeBindings {
         )
 
     @JvmField
-    var toggleIntakePosition = BinaryBinding(
-        gamepad = GamepadId.TWO,
-        action = BinaryAction.START
-    )
+    var toggleIntakePosition =
+        BinaryBinding(
+            gamepad = GamepadId.TWO,
+            action = BinaryAction.START,
+        )
 
     @JvmField
     var toggleIntakeForward =
         AnalogBinding(
             gamepad = GamepadId.TWO,
-            action = AnalogAction.LEFT_TRIGGER
+            action = AnalogAction.LEFT_TRIGGER,
         )
 
     @JvmField
