@@ -11,8 +11,14 @@ object RampConfig {
     var rightRampServoName: String = "rightRamp"
 
     @JvmField
-    var rampServosUpPosition: Double = 0.0
+    var leftRampServoDownPwm: Double = 2350.0
 
     @JvmField
-    var rampServosDownPosition: Double = 1.0
+    var leftRampServoUpPwm: Double = 500.0
+
+    @JvmField
+    var rightRampServoDownPwm: Double = 2350.0
+
+    @JvmField
+    var rightRampServoUpPwm: Double = 500.0
 }

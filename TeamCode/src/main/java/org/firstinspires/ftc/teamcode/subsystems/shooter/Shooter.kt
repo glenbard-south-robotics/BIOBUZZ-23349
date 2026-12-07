@@ -5,9 +5,10 @@ import com.pedropathing.ivy.commands.Commands
 import com.pedropathing.math.Pose
 import com.qualcomm.robotcore.hardware.DcMotor
 import com.qualcomm.robotcore.hardware.DcMotorEx
-import com.qualcomm.robotcore.hardware.Servo
+import com.qualcomm.robotcore.hardware.ServoImplEx
 import org.firstinspires.ftc.teamcode.state.managers.HardwareManager
 import org.firstinspires.ftc.teamcode.state.managers.bindings.BindingManager
+import org.firstinspires.ftc.teamcode.util.applyAxonSettings
 import kotlin.math.hypot
 
 class Shooter(
@@ -21,9 +22,10 @@ class Shooter(
         }
 
     private val hoodServo =
-        hardwareManager.requireHardware<Servo>(ShooterConfig.hoodServoName).apply {
-            direction = ShooterConfig.hoodServoDirection
-        }
+        hardwareManager.requireHardware<ServoImplEx>(ShooterConfig.hoodServoName)
+            .applyAxonSettings().apply {
+                direction = ShooterConfig.hoodServoDirection
+            }
 
     var flywheelState = FlywheelState.OFF
         private set
@@ -41,11 +43,10 @@ class Shooter(
     }
 
     fun setHoodPosition(position: Double) {
-        val clampedPosition =
-            position.coerceIn(
-                ShooterConfig.hoodMinAnglePosition,
-                ShooterConfig.hoodMaxAnglePosition,
-            )
+        val clampedPosition = position.coerceIn(
+            ShooterConfig.hoodMaxAnglePosition,
+            ShooterConfig.hoodMinAnglePosition,
+        )
         hoodServo.position = clampedPosition
     }
 
@@ -68,37 +69,32 @@ class Shooter(
         setHoodPosition(targetHoodPosition)
     }
 
-    fun spinUp(): Command =
-        Commands.instant {
-            setFlywheelVelocity(ShooterConfig.flywheelVelocity)
-        }
+    fun spinUp(): Command = Commands.instant {
+        setFlywheelVelocity(ShooterConfig.flywheelVelocity)
+    }
 
-    fun stopFlywheel(): Command =
-        Commands.instant {
-            setFlywheelVelocity(0.0)
-        }
+    fun stopFlywheel(): Command = Commands.instant {
+        setFlywheelVelocity(0.0)
+    }
 
-    fun setHoodAngle(position: Double): Command =
-        Commands.instant {
-            setHoodPosition(position)
-        }
+    fun setHoodAngle(position: Double): Command = Commands.instant {
+        setHoodPosition(position)
+    }
 
     fun autoTrackHoodCommand(
         currentPoseSupplier: () -> Pose,
         targetPoseSupplier: () -> Pose,
-    ): Command =
-        Commands.infinite {
-            updateHoodByDistance(currentPoseSupplier(), targetPoseSupplier())
-        }
+    ): Command = Commands.infinite {
+        updateHoodByDistance(currentPoseSupplier(), targetPoseSupplier())
+    }
 
-    fun teleopRun(bindingManager: BindingManager): Command =
-        Commands.infinite {
-            if (bindingManager.binaryWasPressed(ShooterBindings.toggleFlywheel)) {
-                if (flywheelState == FlywheelState.OFF) {
-                    setFlywheelVelocity(ShooterConfig.flywheelVelocity)
-                } else {
-                    setFlywheelVelocity(0.0)
-                }
+    fun teleopRun(bindingManager: BindingManager): Command = Commands.infinite {
+        if (bindingManager.binaryWasPressed(ShooterBindings.toggleFlywheel)) {
+            if (flywheelState == FlywheelState.OFF) {
+                setFlywheelVelocity(ShooterConfig.flywheelVelocity)
+            } else {
+                setFlywheelVelocity(0.0)
             }
         }
+    }
 }

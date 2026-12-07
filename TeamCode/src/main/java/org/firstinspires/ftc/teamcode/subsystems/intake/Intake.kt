@@ -1,12 +1,16 @@
 package org.firstinspires.ftc.teamcode.subsystems.intake
 
 import com.pedropathing.ivy.Command
+import com.pedropathing.ivy.CommandBuilder
 import com.pedropathing.ivy.commands.Commands
 import com.qualcomm.robotcore.hardware.ColorRangeSensor
 import com.qualcomm.robotcore.hardware.DcMotorEx
+import com.qualcomm.robotcore.hardware.PwmControl
 import com.qualcomm.robotcore.hardware.Servo
+import com.qualcomm.robotcore.hardware.ServoImplEx
 import org.firstinspires.ftc.teamcode.state.managers.HardwareManager
 import org.firstinspires.ftc.teamcode.state.managers.bindings.BindingManager
+import org.firstinspires.ftc.teamcode.util.applyAxonSettings
 
 class Intake(
     hardwareManager: HardwareManager,
@@ -14,6 +18,7 @@ class Intake(
     private val intakeMotor =
         hardwareManager.requireHardware<DcMotorEx>(IntakeConfig.intakeMotorName).apply {
             direction = IntakeConfig.intakeMotorDirection.toDcMotorDirection()
+
         }
 
     private val transferMotor =
@@ -21,11 +26,13 @@ class Intake(
             direction = IntakeConfig.transferMotorDirection.toDcMotorDirection()
         }
 
-    private val gateServo = hardwareManager.requireHardware<Servo>(IntakeConfig.gateServoName)
+    private val gateServo = hardwareManager.requireHardware<ServoImplEx>(IntakeConfig.gateServoName).applyAxonSettings()
 
-    private val leftIntakeServo = hardwareManager.requireHardware<Servo>(IntakeConfig.leftServoName)
+    private val leftIntakeServo =
+        hardwareManager.requireHardware<ServoImplEx>(IntakeConfig.leftServoName).applyAxonSettings()
     private val rightIntakeServo =
-        hardwareManager.requireHardware<Servo>(IntakeConfig.rightServoName)
+        hardwareManager.requireHardware<ServoImplEx>(IntakeConfig.rightServoName)
+            .applyAxonSettings()
 
     private val bottomColorSensor =
         hardwareManager.requireHardware<ColorRangeSensor>(IntakeConfig.bottomColorSensorName)
@@ -54,38 +61,34 @@ class Intake(
 
     fun setIntakeState(state: IntakeState) {
         this.intakeState = state
-        intakeMotor.power =
-            when (state) {
-                IntakeState.FORWARD -> IntakeConfig.intakeMotorForwardPower
-                IntakeState.REVERSE -> IntakeConfig.intakeMotorReversePower
-                IntakeState.OFF -> 0.0
-            }
+        intakeMotor.power = when (state) {
+            IntakeState.FORWARD -> IntakeConfig.intakeMotorForwardPower
+            IntakeState.REVERSE -> IntakeConfig.intakeMotorReversePower
+            IntakeState.OFF -> 0.0
+        }
     }
 
     fun setIntakePosition(position: IntakePosition) {
         this.intakePosition = position
 
-        leftIntakeServo.position =
-            when (intakePosition) {
-                IntakePosition.UP -> IntakeConfig.intakeUpPosition
-                IntakePosition.DOWN -> IntakeConfig.intakeDownPosition
-            }
+        leftIntakeServo.position = when (intakePosition) {
+            IntakePosition.UP -> IntakeConfig.intakeUpPosition
+            IntakePosition.DOWN -> IntakeConfig.intakeDownPosition
+        }
 
-        rightIntakeServo.position =
-            when (intakePosition) {
-                IntakePosition.UP -> IntakeConfig.intakeUpPosition
-                IntakePosition.DOWN -> IntakeConfig.intakeDownPosition
-            }
+        rightIntakeServo.position = when (intakePosition) {
+            IntakePosition.UP -> IntakeConfig.intakeUpPosition
+            IntakePosition.DOWN -> IntakeConfig.intakeDownPosition
+        }
     }
 
     fun setTransferState(state: IntakeState) {
         this.transferState = state
-        transferMotor.power =
-            when (state) {
-                IntakeState.FORWARD -> IntakeConfig.transferMotorForwardPower
-                IntakeState.REVERSE -> IntakeConfig.transferMotorReversePower
-                IntakeState.OFF -> 0.0
-            }
+        transferMotor.power = when (state) {
+            IntakeState.FORWARD -> IntakeConfig.transferMotorForwardPower
+            IntakeState.REVERSE -> IntakeConfig.transferMotorReversePower
+            IntakeState.OFF -> 0.0
+        }
     }
 
     fun stop() {
@@ -99,49 +102,54 @@ class Intake(
         return distance <= IntakeConfig.bottomDistanceThreshold
     }
 
-    fun openGate() = Commands.instant { setGateOpen(true) }
+    fun openGate(): CommandBuilder? = Commands.instant { setGateOpen(true) }
 
-    fun closeGate() = Commands.instant { setGateOpen(false) }
+    fun closeGate(): CommandBuilder? = Commands.instant { setGateOpen(false) }
 
-    fun intakeForward() = Commands.instant { setIntakeState(IntakeState.FORWARD) }
+    fun intakeForward(): CommandBuilder? = Commands.instant { setIntakeState(IntakeState.FORWARD) }
 
-    fun intakeReverse() = Commands.instant { setIntakeState(IntakeState.REVERSE) }
+    fun intakeReverse(): CommandBuilder? = Commands.instant { setIntakeState(IntakeState.REVERSE) }
 
-    fun intakeOff() = Commands.instant { setIntakeState(IntakeState.OFF) }
+    fun intakeOff(): CommandBuilder? = Commands.instant { setIntakeState(IntakeState.OFF) }
 
-    fun transferForward() = Commands.instant { setTransferState(IntakeState.FORWARD) }
+    fun transferForward(): CommandBuilder? = Commands.instant { setTransferState(IntakeState.FORWARD) }
 
-    fun transferReverse() = Commands.instant { setTransferState(IntakeState.FORWARD) }
+    fun transferReverse(): CommandBuilder? = Commands.instant { setTransferState(IntakeState.REVERSE) }
 
-    fun transferOff() = Commands.instant { setTransferState(IntakeState.OFF) }
+    fun transferOff(): CommandBuilder? = Commands.instant { setTransferState(IntakeState.OFF) }
 
-    fun raiseIntake() = Commands.instant { setIntakePosition(IntakePosition.UP) }
+    fun raiseIntake(): CommandBuilder? = Commands.instant { setIntakePosition(IntakePosition.UP) }
 
-    fun lowerIntake() = Commands.instant { setIntakePosition(IntakePosition.DOWN) }
+    fun lowerIntake(): CommandBuilder? = Commands.instant { setIntakePosition(IntakePosition.DOWN) }
 
-    fun teleopRun(bindingManager: BindingManager): Command =
-        Commands.infinite {
+    fun teleopRun(bindingManager: BindingManager): Command {
+        var wasForwardPressed = false
+        var wasReversePressed = false
+
+        return Commands.infinite {
             if (bindingManager.binaryWasPressed(IntakeBindings.toggleGate)) toggleGate()
 
-            if (bindingManager.binaryWasPressed(IntakeBindings.toggleIntakeForward)) {
+            val isForwardPressed =
+                bindingManager.readAnalog(IntakeBindings.toggleIntakeForward) > 0.25
+            if (isForwardPressed && !wasForwardPressed) {
                 if (intakeState == IntakeState.FORWARD) {
                     stop()
                 } else {
-                    setIntakeState(
-                        IntakeState.FORWARD,
-                    )
+                    setIntakeState(IntakeState.FORWARD)
                 }
             }
+            wasForwardPressed = isForwardPressed
 
-            if (bindingManager.binaryWasPressed(IntakeBindings.toggleIntakeReverse)) {
+            val isReversePressed =
+                bindingManager.readAnalog(IntakeBindings.toggleIntakeReverse) > 0.25
+            if (isReversePressed && !wasReversePressed) {
                 if (intakeState == IntakeState.REVERSE) {
                     stop()
                 } else {
-                    setIntakeState(
-                        IntakeState.REVERSE,
-                    )
+                    setIntakeState(IntakeState.REVERSE)
                 }
             }
+            wasReversePressed = isReversePressed
 
             if (bindingManager.binaryWasPressed(IntakeBindings.toggleTransferForward)) {
                 if (transferState == IntakeState.FORWARD) {
@@ -173,4 +181,5 @@ class Intake(
 
             if (bindingManager.binaryWasPressed(IntakeBindings.stopIntake)) stop()
         }
+    }
 }

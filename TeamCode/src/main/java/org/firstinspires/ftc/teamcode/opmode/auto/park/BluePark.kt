@@ -1,35 +1,43 @@
 package org.firstinspires.ftc.teamcode.opmode.auto.park
 
+import com.pedropathing.api.Paths
+import com.pedropathing.api.PoseFactory
 import com.pedropathing.math.Pose
+import com.pedropathing.paths.Path
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import org.firstinspires.ftc.teamcode.model.Alliance
 
-val startAudienceFlowerBlue = Pose(105.750, 7.750)
-val startFarFlowerBlue = Pose(133.750, 83.750)
+val poseFactory: PoseFactory = PoseFactory.degrees()
 
-val parkAudienceBlue = Pose(130.750, 26.750)
-val parkFarBlue = Pose(130.750, 45.750)
+val startAudienceFlowerBlue: Pose = poseFactory.of(105.750, 7.750, 90.0)
+val startFarFlowerBlue: Pose = poseFactory.of(133.750, 83.750, 180.0)
+
+val parkAudienceBlue: Pose = poseFactory.of(130.750, 26.750, 180.0)
+val parkFarBlue: Pose = poseFactory.of(130.750, 45.750, 180.0)
+
+fun parkLinear(start: Pose, end: Pose): Path = Paths.line(start, end).linear(start, end)
 
 @Autonomous(name =  "BlueParkAudienceFlowerToAudience", group = "BluePark")
 class BlueParkAudienceFlowerToAudience : BasePark(
-    points = listOf(startAudienceFlowerRed, parkAudienceRed),
-    alliance = Alliance.BLUE
-)
-
-@Autonomous(name =  "BlueParkAudienceFlowerToFar", group = "BluePark")
-class BlueParkAudienceFlowerToFar : BasePark(
-    points = listOf(startAudienceFlowerRed, parkFarRed),
+    parkPath = parkLinear(startAudienceFlowerBlue, parkAudienceBlue),
     alliance = Alliance.BLUE
 )
 
 @Autonomous(name =  "BlueParkFarFlowerToAudience", group = "BluePark")
 class BlueParkFarFlowerToAudience : BasePark(
-    points = listOf(startFarFlowerRed, parkAudienceRed),
+    parkPath = parkLinear(startFarFlowerBlue, parkAudienceBlue),
+    alliance = Alliance.BLUE
+)
+
+@Autonomous(name =  "BlueParkAudienceFlowerToFar", group = "BluePark")
+class BlueParkAudienceFlowerToFar : BasePark(
+    parkPath = parkLinear(startAudienceFlowerBlue, parkFarBlue),
     alliance = Alliance.BLUE
 )
 
 @Autonomous(name =  "BlueParkFarFlowerToFar", group = "BluePark")
 class BlueParkFarFlowerToFar : BasePark(
-    points = listOf(startFarFlowerRed, parkFarRed),
+    parkPath = parkLinear(startFarFlowerBlue, parkFarBlue),
     alliance = Alliance.BLUE
 )
+

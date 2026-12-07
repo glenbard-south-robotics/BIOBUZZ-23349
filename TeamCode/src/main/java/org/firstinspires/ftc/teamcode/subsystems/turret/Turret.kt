@@ -3,33 +3,51 @@ package org.firstinspires.ftc.teamcode.subsystems.turret
 import com.pedropathing.ivy.Command
 import com.pedropathing.ivy.commands.Commands
 import com.pedropathing.math.Pose
-import com.qualcomm.robotcore.hardware.Servo
+import com.qualcomm.robotcore.hardware.ServoImplEx
 import org.firstinspires.ftc.teamcode.model.Alliance
 import org.firstinspires.ftc.teamcode.state.managers.HardwareManager
 import org.firstinspires.ftc.teamcode.state.managers.bindings.BindingManager
+import org.firstinspires.ftc.teamcode.util.applyAxonSettings
+import org.firstinspires.ftc.teamcode.util.setPositionAxonPwm
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.hypot
+
 
 class Turret(
     hardwareManager: HardwareManager,
 ) {
     private val turretServo =
-        hardwareManager.requireHardware<Servo>(TurretConfig.turretServoName).apply {
-            this.direction = TurretConfig.turretDirection
-        }
+        hardwareManager.requireHardware<ServoImplEx>(TurretConfig.turretServoName)
+            .applyAxonSettings().apply {
+                this.direction = TurretConfig.turretDirection
+            }
 
     var mode = TurretMode.AUTO_AIM_CLOSEST
         private set
 
+    private var lastCommandedAngle = 0.0
+    private var lastDirectionSign = 0
+
     fun setTurretServoPosition(angleDegrees: Double) {
-        val clampedAngle =
-            angleDegrees.coerceIn(
-                -TurretConfig.turretMaxAngleRight,
-                TurretConfig.turretMaxAngleLeft,
-            )
+        val delta = angleDegrees - lastCommandedAngle
+
+        if (abs(delta) < TurretConfig.angleDeadbandDegrees) return
+
+        lastDirectionSign = if (delta > 0.0) 1 else -1
+        lastCommandedAngle = angleDegrees
+
+        val compensatedAngle =
+            angleDegrees + (lastDirectionSign * TurretConfig.backlashOffsetDegrees)
+
+        val clampedAngle = compensatedAngle.coerceIn(
+            -TurretConfig.turretMaxAngleLeft,
+            TurretConfig.turretMaxAngleRight,
+        )
 
         val servoPosition =
-            (clampedAngle + TurretConfig.turretMaxAngleRight) / (TurretConfig.turretMaxAngleRight + TurretConfig.turretMaxAngleLeft)
+            (clampedAngle + TurretConfig.turretMaxAngleLeft) / (TurretConfig.turretMaxAngleLeft + TurretConfig.turretMaxAngleRight)
+
         turretServo.position = servoPosition.coerceIn(0.0, 1.0)
     }
 
@@ -73,39 +91,35 @@ class Turret(
         aimAtTarget(robotPose, target)
     }
 
-    fun home() =
-        Commands.instant {
-            mode = TurretMode.HOME
-            setTurretServoPosition(0.0)
-        }
+    fun home() = Commands.instant {
+        mode = TurretMode.HOME
+        turretServo.setPositionAxonPwm(1500.0)
+    }
 
     fun autoAimCommand(
         currentPoseSupplier: () -> Pose,
         alliance: Alliance,
-    ): Command =
-        Commands.infinite {
-            updateAutoAim(currentPoseSupplier(), alliance)
-        }
+    ): Command = Commands.infinite {
+        updateAutoAim(currentPoseSupplier(), alliance)
+    }
 
     fun teleopRun(
         bindingManager: BindingManager,
         currentPoseSupplier: () -> Pose,
         alliance: Alliance,
-    ): Command =
-        Commands.infinite {
-            if (bindingManager.binaryWasPressed(TurretBindings.toggleTurretMode)) {
-                mode =
-                    if (mode == TurretMode.AUTO_AIM_CLOSEST) {
-                        TurretMode.HOME
-                    } else {
-                        TurretMode.AUTO_AIM_CLOSEST
-                    }
-            }
-
-            if (mode == TurretMode.AUTO_AIM_CLOSEST) {
-                updateAutoAim(currentPoseSupplier(), alliance)
+    ): Command = Commands.infinite {
+        if (bindingManager.binaryWasPressed(TurretBindings.toggleTurretMode)) {
+            mode = if (mode == TurretMode.AUTO_AIM_CLOSEST) {
+                TurretMode.HOME
             } else {
-                setTurretServoPosition(0.0)
+                TurretMode.AUTO_AIM_CLOSEST
             }
         }
+
+        if (mode == TurretMode.AUTO_AIM_CLOSEST) {
+            updateAutoAim(currentPoseSupplier(), alliance)
+        } else {
+            turretServo.setPositionAxonPwm(1500.0)
+        }
+    }
 }

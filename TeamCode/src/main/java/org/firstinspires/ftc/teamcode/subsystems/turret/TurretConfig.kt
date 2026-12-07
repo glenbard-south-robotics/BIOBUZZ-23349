@@ -10,7 +10,7 @@ object TurretConfig {
     var turretServoName: String = "turretServo"
 
     @JvmField
-    var turretDirection = Servo.Direction.FORWARD
+    var turretDirection = Servo.Direction.REVERSE
 
     @JvmField
     var turretMaxAngleLeft = 180.0
@@ -29,4 +29,10 @@ object TurretConfig {
 
     @JvmField
     var blueHiveFarPose = Pose(85.75, 88.75)
+
+    @JvmField
+    var angleDeadbandDegrees = 0.5
+
+    @JvmField
+    var backlashOffsetDegrees = 1.5
 }

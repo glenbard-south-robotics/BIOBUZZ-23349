@@ -11,6 +11,7 @@ import org.firstinspires.ftc.teamcode.subsystems.coordinators.IntakeRampCoordina
 import org.firstinspires.ftc.teamcode.subsystems.indicator.IndicatorConfig
 import org.firstinspires.ftc.teamcode.subsystems.indicator.Indicators
 import org.firstinspires.ftc.teamcode.subsystems.intake.Intake
+import org.firstinspires.ftc.teamcode.subsystems.intake.IntakeBindings
 import org.firstinspires.ftc.teamcode.subsystems.intake.IntakeState
 import org.firstinspires.ftc.teamcode.subsystems.ramp.Ramp
 import org.firstinspires.ftc.teamcode.subsystems.shooter.FlywheelState
@@ -42,9 +43,10 @@ abstract class BaseCompetition(
         coordinator = IntakeRampCoordinator(intake, ramp)
         automations = DriverAutomations(intake, coordinator, shooter)
 
-        schedule(drive.teleopRun(bindings))
+        schedule(drive.teleopRun(bindings, robotCentric = true))
         schedule(coordinator.teleopRun(bindings))
         schedule(shooter.teleopRun(bindings))
+        schedule(intake.teleopRun(bindings))
 
         schedule(
             infinite {
@@ -94,5 +96,7 @@ abstract class BaseCompetition(
             }
 
         indicators.set(statusColor)
+
+        panelsTelemetry.addLine("${bindings.readAnalog(IntakeBindings.toggleIntakeForward)}")
     }
 }

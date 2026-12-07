@@ -22,7 +22,7 @@ object IntakeConfig {
     var intakeMotorName: String = "intakeMotor"
 
     @JvmField
-    var intakeMotorDirection: MotorDirection = MotorDirection.FORWARD
+    var intakeMotorDirection: MotorDirection = MotorDirection.REVERSE
 
     @JvmField
     var transferMotorName = "transferMotor"
@@ -55,8 +55,8 @@ object IntakeConfig {
     var rightServoName = "rightIntakeServo"
 
     @JvmField
-    var intakeUpPosition = 0.0
+    var intakeUpPosition = 1.0
 
     @JvmField
-    var intakeDownPosition = 1.0
+    var intakeDownPosition = 0.3
 }

@@ -41,11 +41,11 @@ object DriveConfig {
     var frontLeftDirection: DcMotorSimple.Direction = DcMotorSimple.Direction.FORWARD
 
     @JvmField
-    var frontRightDirection: DcMotorSimple.Direction = DcMotorSimple.Direction.FORWARD
+    var frontRightDirection: DcMotorSimple.Direction = DcMotorSimple.Direction.REVERSE
 
     @JvmField
-    var backLeftDirection: DcMotorSimple.Direction = DcMotorSimple.Direction.FORWARD
+    var backLeftDirection: DcMotorSimple.Direction = DcMotorSimple.Direction.REVERSE
 
     @JvmField
-    var backRightDirection: DcMotorSimple.Direction = DcMotorSimple.Direction.FORWARD
+    var backRightDirection: DcMotorSimple.Direction = DcMotorSimple.Direction.REVERSE
 }

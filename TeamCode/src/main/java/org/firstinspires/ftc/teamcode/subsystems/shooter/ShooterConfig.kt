@@ -16,10 +16,10 @@ object ShooterConfig {
     var hoodServoDirection = Servo.Direction.FORWARD
 
     @JvmField
-    var hoodMinAnglePosition: Double = 0.20
+    var hoodMinAnglePosition: Double = 1.0
 
     @JvmField
-    var hoodMaxAnglePosition: Double = 0.75
+    var hoodMaxAnglePosition: Double = 0.0
 
     @JvmField
     var flywheelDirection = DcMotorSimple.Direction.FORWARD

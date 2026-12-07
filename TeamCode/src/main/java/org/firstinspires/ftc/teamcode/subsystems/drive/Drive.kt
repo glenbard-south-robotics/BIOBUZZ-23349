@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.subsystems.drive
 import com.pedropathing.drivetrain.DrivePowers
 import com.pedropathing.follower.ManualDrive
 import com.pedropathing.ivy.Command
+import com.pedropathing.ivy.CommandBuilder
 import com.pedropathing.ivy.commands.Commands
 import com.pedropathing.ivy.pedro.PedroCommands
 import com.pedropathing.math.Pose
@@ -59,9 +60,9 @@ class Drive(
         follower.stop()
     }
 
-    fun follow(path: Path) = PedroCommands.follow(follower, path)
+    fun follow(path: Path): CommandBuilder? = PedroCommands.follow(follower, path)
 
-    fun hold(pose: Pose?) = PedroCommands.hold(follower, pose)
+    fun hold(pose: Pose?): CommandBuilder? = PedroCommands.hold(follower, pose)
 
     fun togglePreciseMode(bindings: BindingManager) {
         val now = Clock.System.now()
