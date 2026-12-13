@@ -2,11 +2,12 @@ package org.firstinspires.ftc.teamcode.opmode.teleop.competition
 
 import com.pedropathing.ivy.Scheduler.schedule
 import com.pedropathing.ivy.commands.Commands.infinite
+import com.pedropathing.ivy.groups.Groups.parallel
 import org.firstinspires.ftc.teamcode.model.Alliance
+import org.firstinspires.ftc.teamcode.opmode.CompositeCommands
 import org.firstinspires.ftc.teamcode.opmode.PedroCommandOpMode
 import org.firstinspires.ftc.teamcode.state.RobotState
 import org.firstinspires.ftc.teamcode.subsystems.coordinators.DriverAutomationBindings
-import org.firstinspires.ftc.teamcode.subsystems.coordinators.DriverAutomations
 import org.firstinspires.ftc.teamcode.subsystems.coordinators.IntakeRampCoordinator
 import org.firstinspires.ftc.teamcode.subsystems.indicator.IndicatorConfig
 import org.firstinspires.ftc.teamcode.subsystems.indicator.Indicators
@@ -29,7 +30,6 @@ abstract class BaseCompetition(
     private lateinit var indicators: Indicators
 
     private lateinit var coordinator: IntakeRampCoordinator
-    private lateinit var automations: DriverAutomations
 
     override fun onPedroInit() {
         this.drive.follower.setPose(RobotState.currentPose)
@@ -41,7 +41,6 @@ abstract class BaseCompetition(
         indicators = Indicators(hardware)
 
         coordinator = IntakeRampCoordinator(intake, ramp)
-        automations = DriverAutomations(intake, coordinator, shooter)
 
         schedule(drive.teleopRun(bindings, robotCentric = true))
         schedule(coordinator.teleopRun(bindings))
@@ -51,13 +50,7 @@ abstract class BaseCompetition(
         schedule(
             infinite {
                 if (bindings.binaryWasPressed(DriverAutomationBindings.scoreMacro)) {
-                    automations.shoot().schedule()
-                }
-                if (bindings.binaryWasPressed(DriverAutomationBindings.intakeMacro)) {
-                    automations.intakeSequence().schedule()
-                }
-                if (bindings.binaryWasPressed(DriverAutomationBindings.stowMacro)) {
-                    automations.stowSequence().schedule()
+                    schedule(CompositeCommands.shoot(intake, shooter))
                 }
             },
         )
@@ -80,23 +73,34 @@ abstract class BaseCompetition(
         )
     }
 
+    override fun onPedroStart() {
+        schedule(
+            parallel(
+                intake.closeGate(),
+                coordinator.lowerIntakeCommand(),
+            ),
+        )
+    }
+
     override fun onPedroLoop() {
         val isFlywheelReady = shooter.flywheelState == FlywheelState.SPINNING
         val isTurretLocked = turret.mode == TurretMode.AUTO_AIM_CLOSEST
-        val isElementLoaded = intake.isElementDetectedAtBottom()
+//        val isElementLoaded = intake.isElementDetectedAtBottom()
 
         val statusColor =
             when {
                 isFlywheelReady && isTurretLocked -> IndicatorConfig.READY_TO_SHOOT
-                isElementLoaded -> IndicatorConfig.INTAKE_FULL
+
+                //              isElementLoaded -> IndicatorConfig.INTAKE_FULL
                 intake.intakeState == IntakeState.REVERSE -> IndicatorConfig.ERROR_OR_REVERSE
+
                 shooter.flywheelState == FlywheelState.SPINNING -> IndicatorConfig.TELEOP_FLYWHEEL_SPINNING
+
                 turret.mode == TurretMode.AUTO_AIM_CLOSEST -> IndicatorConfig.TELEOP_TURRET_AUTO_AIM
+
                 else -> IndicatorConfig.allianceDefault(currentAlliance)
             }
 
         indicators.set(statusColor)
-
-        panelsTelemetry.addLine("${bindings.readAnalog(IntakeBindings.toggleIntakeForward)}")
     }
 }

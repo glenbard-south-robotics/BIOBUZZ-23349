@@ -1,49 +1,35 @@
 package org.firstinspires.ftc.teamcode.opmode.auto.park
 
-import com.pedropathing.api.Paths
-import com.pedropathing.api.PoseFactory
-import com.pedropathing.math.Pose
-import com.pedropathing.paths.Path
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import org.firstinspires.ftc.teamcode.model.Alliance
+import org.firstinspires.ftc.teamcode.opmode.auto.parkLinear
+import org.firstinspires.ftc.teamcode.opmode.positions.ParkPositions
+import org.firstinspires.ftc.teamcode.opmode.positions.StartPositions
 
-val poseFactory: PoseFactory = PoseFactory.degrees()
-
-val startAudienceFlowerBlue: Pose = poseFactory.of(105.750, 7.750, 90.0)
-val startFarFlowerBlue: Pose = poseFactory.of(133.750, 83.750, 180.0)
-
-val parkAudienceBlue: Pose = poseFactory.of(130.750, 26.750, 180.0)
-val parkFarBlue: Pose = poseFactory.of(130.750, 45.750, 180.0)
-
-fun parkLinear(
-    start: Pose,
-    end: Pose,
-): Path = Paths.line(start, end).linear(start, end)
-
-@Autonomous(name = "BlueParkAudienceFlowerToAudience", group = "BluePark", preselectTeleOp = "BlueCompetition")
-class BlueParkAudienceFlowerToAudience :
+@Autonomous(name = "BlueAudienceFlowerToAudience", group = "BluePark", preselectTeleOp = "BlueCompetition")
+class BlueAudienceFlowerToAudience :
     BasePark(
-        parkPath = parkLinear(startAudienceFlowerBlue, parkAudienceBlue),
+        parkPath = parkLinear(StartPositions.blueAudienceFlower, ParkPositions.blueAudience),
         alliance = Alliance.BLUE,
     )
 
-@Autonomous(name = "BlueParkFarFlowerToAudience", group = "BluePark", preselectTeleOp = "BlueCompetition")
-class BlueParkFarFlowerToAudience :
+@Autonomous(name = "BlueAudienceFlowerToFar", group = "BluePark", preselectTeleOp = "BlueCompetition")
+class BlueAudienceFlowerToFar :
     BasePark(
-        parkPath = parkLinear(startFarFlowerBlue, parkAudienceBlue),
+        parkPath = parkLinear(StartPositions.blueAudienceFlower, ParkPositions.blueFar),
         alliance = Alliance.BLUE,
     )
 
-@Autonomous(name = "BlueParkAudienceFlowerToFar", group = "BluePark", preselectTeleOp = "BlueCompetition")
-class BlueParkAudienceFlowerToFar :
+@Autonomous(name = "BlueFarFlowerToAudience", group = "BluePark", preselectTeleOp = "BlueCompetition")
+class BlueFarFlowerToAudience :
     BasePark(
-        parkPath = parkLinear(startAudienceFlowerBlue, parkFarBlue),
+        parkPath = parkLinear(StartPositions.blueFarFlower, ParkPositions.blueAudience),
         alliance = Alliance.BLUE,
     )
 
-@Autonomous(name = "BlueParkFarFlowerToFar", group = "BluePark", preselectTeleOp = "BlueCompetition")
-class BlueParkFarFlowerToFar :
+@Autonomous(name = "BlueFarFlowerToFar", group = "BluePark", preselectTeleOp = "BlueCompetition")
+class BlueFarFlowerToFar :
     BasePark(
-        parkPath = parkLinear(startFarFlowerBlue, parkFarBlue),
+        parkPath = parkLinear(StartPositions.blueFarFlower, ParkPositions.blueFar),
         alliance = Alliance.BLUE,
     )

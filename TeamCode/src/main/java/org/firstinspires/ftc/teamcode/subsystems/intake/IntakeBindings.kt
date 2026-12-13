@@ -10,13 +10,6 @@ import org.firstinspires.ftc.teamcode.state.managers.bindings.GamepadId
 @Configurable
 object IntakeBindings {
     @JvmField
-    var toggleGate =
-        BinaryBinding(
-            gamepad = GamepadId.TWO,
-            action = BinaryAction.CIRCLE,
-        )
-
-    @JvmField
     var toggleIntakePosition =
         BinaryBinding(
             gamepad = GamepadId.TWO,
@@ -35,20 +28,6 @@ object IntakeBindings {
         AnalogBinding(
             gamepad = GamepadId.TWO,
             action = AnalogAction.RIGHT_TRIGGER,
-        )
-
-    @JvmField
-    var toggleTransferForward =
-        BinaryBinding(
-            gamepad = GamepadId.TWO,
-            action = BinaryAction.DPAD_RIGHT,
-        )
-
-    @JvmField
-    var toggleTransferReverse =
-        BinaryBinding(
-            gamepad = GamepadId.TWO,
-            action = BinaryAction.DPAD_LEFT,
         )
 
     @JvmField

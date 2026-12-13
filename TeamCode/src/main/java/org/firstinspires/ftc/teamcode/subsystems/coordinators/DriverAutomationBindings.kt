@@ -13,18 +13,4 @@ object DriverAutomationBindings {
             gamepad = GamepadId.TWO,
             action = BinaryAction.RIGHT_BUMPER,
         )
-
-    @JvmField
-    var intakeMacro =
-        BinaryBinding(
-            gamepad = GamepadId.TWO,
-            action = BinaryAction.LEFT_BUMPER,
-        )
-
-    @JvmField
-    var stowMacro =
-        BinaryBinding(
-            gamepad = GamepadId.TWO,
-            action = BinaryAction.CROSS,
-        )
 }

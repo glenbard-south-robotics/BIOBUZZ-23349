@@ -32,8 +32,8 @@ class Intake(
             .requireHardware<ServoImplEx>(IntakeConfig.rightServoName)
             .applyAxonSettings()
 
-    private val bottomColorSensor =
-        hardwareManager.requireHardware<ColorRangeSensor>(IntakeConfig.bottomColorSensorName)
+//    private val bottomColorSensor =
+//        hardwareManager.requireHardware<ColorRangeSensor>(IntakeConfig.bottomColorSensorName)
 
     var gateOpen = true
         private set
@@ -98,11 +98,11 @@ class Intake(
         setTransferState(IntakeState.OFF)
     }
 
-    fun isElementDetectedAtBottom(): Boolean {
-        val distance = bottomColorSensor.getDistance(IntakeConfig.distanceUnit)
-
-        return distance <= IntakeConfig.bottomDistanceThreshold
-    }
+//    fun isElementDetectedAtBottom(): Boolean {
+//        val distance = bottomColorSensor.getDistance(IntakeConfig.distanceUnit)
+//
+//        return distance <= IntakeConfig.bottomDistanceThreshold
+//    }
 
     fun openGate(): CommandBuilder? = Commands.instant { setGateOpen(true) }
 
@@ -129,8 +129,6 @@ class Intake(
         var wasReversePressed = false
 
         return Commands.infinite {
-            if (bindingManager.binaryWasPressed(IntakeBindings.toggleGate)) toggleGate()
-
             val isForwardPressed =
                 bindingManager.readAnalog(IntakeBindings.toggleIntakeForward) > 0.25
             if (isForwardPressed && !wasForwardPressed) {
@@ -149,37 +147,11 @@ class Intake(
                     stop()
                 } else {
                     setIntakeState(IntakeState.REVERSE)
+                    setTransferState(IntakeState.REVERSE)
                 }
             }
+
             wasReversePressed = isReversePressed
-
-            if (bindingManager.binaryWasPressed(IntakeBindings.toggleTransferForward)) {
-                if (transferState == IntakeState.FORWARD) {
-                    stop()
-                } else {
-                    setTransferState(
-                        IntakeState.FORWARD,
-                    )
-                }
-            }
-
-            if (bindingManager.binaryWasPressed(IntakeBindings.toggleTransferReverse)) {
-                if (transferState == IntakeState.REVERSE) {
-                    stop()
-                } else {
-                    setTransferState(
-                        IntakeState.REVERSE,
-                    )
-                }
-            }
-
-            if (bindingManager.binaryWasPressed(IntakeBindings.toggleIntakePosition)) {
-                if (intakePosition == IntakePosition.UP) {
-                    setIntakePosition(IntakePosition.DOWN)
-                } else {
-                    setIntakePosition(IntakePosition.UP)
-                }
-            }
 
             if (bindingManager.binaryWasPressed(IntakeBindings.stopIntake)) stop()
         }

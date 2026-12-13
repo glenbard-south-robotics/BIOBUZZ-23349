@@ -2,38 +2,34 @@ package org.firstinspires.ftc.teamcode.opmode.auto.park
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import org.firstinspires.ftc.teamcode.model.Alliance
-import org.firstinspires.ftc.teamcode.util.FieldMirror
+import org.firstinspires.ftc.teamcode.opmode.auto.parkLinear
+import org.firstinspires.ftc.teamcode.opmode.positions.ParkPositions
+import org.firstinspires.ftc.teamcode.opmode.positions.StartPositions
 
-val startAudienceFlowerRed = FieldMirror.mirrorPose(startAudienceFlowerBlue)
-val startFarFlowerRed = FieldMirror.mirrorPose(startFarFlowerBlue)
-
-val parkAudienceRed = FieldMirror.mirrorPose(parkAudienceBlue)
-val parkFarRed = FieldMirror.mirrorPose(parkFarBlue)
-
-@Autonomous(name = "RedParkAudienceFlowerToAudience", group = "RedPark", preselectTeleOp = "RedCompetition")
-class RedParkAudienceFlowerToAudience :
+@Autonomous(name = "RedAudienceFlowerToAudience", group = "RedPark", preselectTeleOp = "RedCompetition")
+class RedAudienceFlowerToAudience :
     BasePark(
-        parkPath = parkLinear(startAudienceFlowerRed, parkAudienceRed),
+        parkPath = parkLinear(StartPositions.redAudienceFlower, ParkPositions.redAudience),
         alliance = Alliance.RED,
     )
 
-@Autonomous(name = "RedParkFarFlowerToAudience", group = "RedPark", preselectTeleOp = "RedCompetition")
-class RedParkFarFlowerToAudience :
+@Autonomous(name = "RedAudienceFlowerToFar", group = "RedPark", preselectTeleOp = "RedCompetition")
+class RedAudienceFlowerToFar :
     BasePark(
-        parkPath = parkLinear(startFarFlowerRed, parkAudienceRed),
+        parkPath = parkLinear(StartPositions.redAudienceFlower, ParkPositions.redFar),
         alliance = Alliance.RED,
     )
 
-@Autonomous(name = "RedParkAudienceFlowerToFar", group = "RedPark", preselectTeleOp = "RedCompetition")
-class RedParkAudienceFlowerToFar :
+@Autonomous(name = "RedFarFlowerToAudience", group = "RedPark", preselectTeleOp = "RedCompetition")
+class RedFarFlowerToAudience :
     BasePark(
-        parkPath = parkLinear(startAudienceFlowerRed, parkFarRed),
+        parkPath = parkLinear(StartPositions.redFarFlower, ParkPositions.redAudience),
         alliance = Alliance.RED,
     )
 
-@Autonomous(name = "RedParkFarFlowerToFar", group = "RedPark", preselectTeleOp = "RedCompetition")
-class RedParkFarFlowerToFar :
+@Autonomous(name = "RedFarFlowerToFar", group = "RedPark", preselectTeleOp = "RedCompetition")
+class RedFarFlowerToFar :
     BasePark(
-        parkPath = parkLinear(startFarFlowerRed, parkFarRed),
+        parkPath = parkLinear(StartPositions.redFarFlower, ParkPositions.redFar),
         alliance = Alliance.RED,
     )

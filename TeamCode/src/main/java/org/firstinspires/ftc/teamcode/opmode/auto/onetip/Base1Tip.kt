@@ -1,17 +1,14 @@
 package org.firstinspires.ftc.teamcode.opmode.auto.onetip
 
 import com.pedropathing.api.Paths
-import com.pedropathing.ivy.CommandBuilder
 import com.pedropathing.ivy.Scheduler.schedule
 import com.pedropathing.ivy.commands.Commands.instant
-import com.pedropathing.ivy.commands.Commands.waitMs
-import com.pedropathing.ivy.commands.Commands.waitUntil
 import com.pedropathing.ivy.groups.Groups.parallel
-import com.pedropathing.ivy.groups.Groups.race
 import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.math.Pose
 import com.pedropathing.paths.Path
 import org.firstinspires.ftc.teamcode.model.Alliance
+import org.firstinspires.ftc.teamcode.opmode.CompositeCommands
 import org.firstinspires.ftc.teamcode.opmode.PedroCommandOpMode
 import org.firstinspires.ftc.teamcode.state.RobotState
 import org.firstinspires.ftc.teamcode.subsystems.coordinators.IntakeRampCoordinator
@@ -20,9 +17,7 @@ import org.firstinspires.ftc.teamcode.subsystems.indicator.Indicators
 import org.firstinspires.ftc.teamcode.subsystems.intake.Intake
 import org.firstinspires.ftc.teamcode.subsystems.ramp.Ramp
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Shooter
-import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterConfig
 import org.firstinspires.ftc.teamcode.subsystems.turret.Turret
-import kotlin.math.abs
 
 private enum class Status {
     IDLE,
@@ -61,43 +56,33 @@ abstract class Base1Tip(
         drive.follower.setPose(startPose)
     }
 
-    fun shoot(): CommandBuilder =
-        sequential(
-            instant { status = Status.WAITING_FOR_FLYWHEEL },
-            race(
-                waitUntil { abs(ShooterConfig.flywheelVelocity - shooter.getFlywheelVelocity()) <= 50 },
-                waitMs(1500.0),
-            ), // make sure the flywheel is at speed
-            instant { status = Status.FIRING },
-            intake.intakeForward(),
-            intake.transferForward(),
-            intake.openGate(),
-            waitMs(2000.0),
-            intake.closeGate(),
-            intake.intakeOff(),
-            intake.transferOff(),
-            instant { status = Status.IDLE },
-        )
-
     override fun onPedroStart() {
         schedule(
             parallel(
-                turret.autoAimCommand(
-                    currentPoseSupplier = { drive.follower.pose() },
-                    alliance,
-                ),
-                shooter.autoTrackHoodCommand(
-                    currentPoseSupplier = { drive.follower.pose() },
-                    targetPoseSupplier = {
-                        turret.getClosestTarget(drive.follower.pose(), alliance)
-                    },
-                ),
+                CompositeCommands.autoTrack(turret, shooter, drive, alliance),
                 sequential(
+                    coordinator.lowerIntakeCommand(),
+                    coordinator.raiseRampCommand(),
                     instant { status = Status.TRAVELING },
-                    drive.follow(scorePath()),
-                    shoot(),
+                    parallel(
+                        drive.follow(scorePath()),
+                        shooter.spinUp(),
+                    ),
+                    CompositeCommands.shoot(
+                        intake,
+                        shooter,
+                        preSpinUp =
+                            instant {
+                                status = Status.WAITING_FOR_FLYWHEEL
+                            },
+                        onFiringStart = instant { status = Status.FIRING },
+                        onFiringDone =
+                            instant {
+                                status = Status.DONE
+                            },
+                        stopFlywheelAfter = true,
+                    ),
                     drive.hold(scorePose),
-                    instant { status = Status.DONE },
                 ),
             ),
         )

@@ -122,10 +122,10 @@ class Drive(
 
                 // Prevent brown-outs by limiting how fast the motors can change direction.
                 forward = lastForward +
-                        (forward - lastForward).coerceIn(
-                            -DriveConfig.maxTeleOpDeltaPower,
-                            DriveConfig.maxTeleOpDeltaPower,
-                        )
+                    (forward - lastForward).coerceIn(
+                        -DriveConfig.maxTeleOpDeltaPower,
+                        DriveConfig.maxTeleOpDeltaPower,
+                    )
                 lastForward = forward
 
                 setPowers(forward, strafe, turn, robotCentric)
