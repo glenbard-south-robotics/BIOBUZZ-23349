@@ -1,11 +1,10 @@
 package org.firstinspires.ftc.teamcode.opmode.auto.onetip
 
-import com.pedropathing.api.Paths
 import com.pedropathing.ivy.Scheduler.schedule
 import com.pedropathing.ivy.commands.Commands.instant
 import com.pedropathing.ivy.groups.Groups.parallel
+import com.pedropathing.ivy.groups.Groups.race
 import com.pedropathing.ivy.groups.Groups.sequential
-import com.pedropathing.math.Pose
 import com.pedropathing.paths.Path
 import org.firstinspires.ftc.teamcode.model.Alliance
 import org.firstinspires.ftc.teamcode.opmode.CompositeCommands
@@ -19,22 +18,16 @@ import org.firstinspires.ftc.teamcode.subsystems.ramp.Ramp
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Shooter
 import org.firstinspires.ftc.teamcode.subsystems.turret.Turret
 
-private enum class Status {
-    IDLE,
-    TRAVELING,
-    WAITING_FOR_FLYWHEEL,
-    FIRING,
-    DONE,
+private enum class Base1TipStatus {
+    IDLE, TRAVELING, WAITING_FOR_FLYWHEEL, FIRING, DONE,
 }
 
 abstract class Base1Tip(
-    val startPose: Pose,
-    val scorePose: Pose,
+    val startToScorePath: Path,
+    val scoreToParkPath: Path,
     val alliance: Alliance,
 ) : PedroCommandOpMode() {
-    private var status = Status.IDLE
-
-    fun scorePath(): Path = Paths.line(startPose, scorePose).linear(startPose, scorePose)
+    private var status = Base1TipStatus.IDLE
 
     private lateinit var shooter: Shooter
     private lateinit var turret: Turret
@@ -53,7 +46,7 @@ abstract class Base1Tip(
 
         coordinator = IntakeRampCoordinator(intake, ramp)
 
-        drive.follower.setPose(startPose)
+        drive.follower.setPose(startToScorePath.get(0.0))
     }
 
     override fun onPedroStart() {
@@ -63,26 +56,28 @@ abstract class Base1Tip(
                 sequential(
                     coordinator.lowerIntakeCommand(),
                     coordinator.raiseRampCommand(),
-                    instant { status = Status.TRAVELING },
+                    instant { status = Base1TipStatus.TRAVELING },
                     parallel(
-                        drive.follow(scorePath()),
+                        drive.follow(startToScorePath),
                         shooter.spinUp(),
                     ),
-                    CompositeCommands.shoot(
-                        intake,
-                        shooter,
-                        preSpinUp =
-                            instant {
-                                status = Status.WAITING_FOR_FLYWHEEL
+                    race(
+                        CompositeCommands.shoot(
+                            intake,
+                            shooter,
+                            preSpinUp = instant {
+                                status = Base1TipStatus.WAITING_FOR_FLYWHEEL
                             },
-                        onFiringStart = instant { status = Status.FIRING },
-                        onFiringDone =
-                            instant {
-                                status = Status.DONE
+                            onFiringStart = instant { status = Base1TipStatus.FIRING },
+                            onFiringDone = instant {
+                                status = Base1TipStatus.TRAVELING
                             },
-                        stopFlywheelAfter = true,
+                            stopFlywheelAfter = true,
+                        ), drive.hold(startToScorePath.endPose())
                     ),
-                    drive.hold(scorePose),
+                    drive.follow(scoreToParkPath),
+                    instant { status = Base1TipStatus.DONE },
+                    drive.hold(scoreToParkPath.endPose())
                 ),
             ),
         )
@@ -91,11 +86,11 @@ abstract class Base1Tip(
     override fun onPedroLoop() {
         indicators.set(
             when (status) {
-                Status.IDLE -> IndicatorConfig.allianceDefault(alliance)
-                Status.TRAVELING -> IndicatorConfig.AUTO_TRAVELING
-                Status.WAITING_FOR_FLYWHEEL -> IndicatorConfig.TELEOP_FLYWHEEL_SPINNING
-                Status.FIRING -> IndicatorConfig.READY_TO_SHOOT
-                Status.DONE -> IndicatorConfig.AUTO_DONE
+                Base1TipStatus.IDLE -> IndicatorConfig.allianceDefault(alliance)
+                Base1TipStatus.TRAVELING -> IndicatorConfig.AUTO_TRAVELING
+                Base1TipStatus.WAITING_FOR_FLYWHEEL -> IndicatorConfig.TELEOP_FLYWHEEL_SPINNING
+                Base1TipStatus.FIRING -> IndicatorConfig.READY_TO_SHOOT
+                Base1TipStatus.DONE -> IndicatorConfig.AUTO_DONE
             },
         )
     }

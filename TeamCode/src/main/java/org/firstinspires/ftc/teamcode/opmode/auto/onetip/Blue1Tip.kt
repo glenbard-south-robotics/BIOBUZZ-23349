@@ -2,15 +2,29 @@ package org.firstinspires.ftc.teamcode.opmode.auto.onetip
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import org.firstinspires.ftc.teamcode.model.Alliance
-import org.firstinspires.ftc.teamcode.util.FieldMirror
+import org.firstinspires.ftc.teamcode.opmode.auto.parkCurve
+import org.firstinspires.ftc.teamcode.opmode.positions.OneTipPositions
+import org.firstinspires.ftc.teamcode.opmode.positions.ParkPositions
+import org.firstinspires.ftc.teamcode.opmode.positions.ScorePositions
+import org.firstinspires.ftc.teamcode.opmode.positions.StartPositions
 
-private val blueStartFarPose = FieldMirror.mirrorPose(Base1TipConfig.startAudienceFlowerRed)
-private val blueScorePose = FieldMirror.mirrorPose(Base1TipConfig.score)
-
-@Autonomous(name = "Blue1TipFar", group = "1Tip", preselectTeleOp = "BlueCompetition")
-class Blue1TipFar : Base1Tip(blueStartFarPose, blueScorePose, Alliance.BLUE)
-
-private val blueStartClosePose = FieldMirror.mirrorPose(Base1TipConfig.startCloseRed)
-
-@Autonomous(name = "Blue1TipClose", group = "1Tip", preselectTeleOp = "BlueCompetition")
-class Blue1TipClose : Base1Tip(blueStartClosePose, blueScorePose, Alliance.BLUE)
+@Autonomous(
+    name = "Blue1Tip",
+    group = "Blue1Tip",
+    preselectTeleOp = "BlueCompetition"
+)
+class Blue1Tip :
+    Base1Tip(
+        startToScorePath = parkCurve(
+            StartPositions.blueFarFlower,
+            OneTipPositions.blueFarFlowerToFarScoreCP1,
+            OneTipPositions.blueFarFlowerToFarScoreCP2,
+            ScorePositions.blueScoreFar
+        ),
+        scoreToParkPath = parkCurve(
+            ScorePositions.blueScoreFar,
+            OneTipPositions.blueFarScoreToFarParkCP1,
+            ParkPositions.blueFar
+        ),
+        alliance = Alliance.BLUE,
+    )

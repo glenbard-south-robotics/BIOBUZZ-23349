@@ -11,3 +11,12 @@ fun parkLinear(
     start: Pose,
     end: Pose,
 ): Path = Paths.line(start, end).linear(start, end)
+
+/**
+ * Curve park from `start` to `end`
+ */
+fun parkCurve(
+    start: Pose,
+    end: Pose,
+    vararg cps: Pose,
+): Path = Paths.curve(start, *cps, end).linear(start, end)
