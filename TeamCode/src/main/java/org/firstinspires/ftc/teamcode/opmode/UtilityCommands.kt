@@ -14,6 +14,7 @@ import org.firstinspires.ftc.teamcode.subsystems.intake.Intake
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Shooter
 import org.firstinspires.ftc.teamcode.subsystems.shooter.ShooterConfig
 import org.firstinspires.ftc.teamcode.subsystems.turret.Turret
+import org.firstinspires.ftc.teamcode.subsystems.vision.Vision
 import kotlin.math.abs
 
 /**
@@ -31,6 +32,17 @@ fun flywheelAtVelocityOrTimeout(
         waitUntil { abs(desiredVelocity - shooter.getFlywheelVelocity()) <= threshold },
         waitMs(timeoutMs),
     )
+
+/**
+ * Waits until the hive is upright or the timeout is reached.
+ */
+fun waitForHiveUprightOrTimeout(
+    vision: Vision,
+    timeoutMs: Double = 5000.0
+): Command = race(
+    waitUntil { vision.isHiveUpright() },
+    waitMs(timeoutMs)
+)
 
 object CompositeCommands {
     /**

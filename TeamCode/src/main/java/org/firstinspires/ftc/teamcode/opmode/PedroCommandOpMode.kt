@@ -23,6 +23,7 @@ abstract class PedroCommandOpMode : CommandOpMode() {
 
     override fun start() {
         onPedroStart()
+
     }
 
     protected open fun onPedroStart() {}
