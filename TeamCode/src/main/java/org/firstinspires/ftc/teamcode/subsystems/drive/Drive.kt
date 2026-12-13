@@ -23,6 +23,8 @@ class Drive(
 
     val pose: Pose get() = follower.pose()
 
+    private var fieldCentricHeadingOffset: Double = 0.0
+
     var preciseMode = false
     var preciseModeLastToggle: Instant = Instant.fromEpochSeconds(0)
 
@@ -51,7 +53,14 @@ class Drive(
         if (robotCentric) {
             follower.manual(forward, strafe, turn)
         } else {
-            follower.manual(ManualDrive.fieldCentric(forward, strafe, turn, pose.heading()))
+            follower.manual(
+                ManualDrive.fieldCentric(
+                    forward,
+                    strafe,
+                    turn,
+                    pose.heading() - fieldCentricHeadingOffset,
+                ),
+            )
         }
     }
 
@@ -74,9 +83,7 @@ class Drive(
     }
 
     fun zeroHeading() {
-        val currentPose = follower.pose()
-
-        follower.setPose(Pose(currentPose.x(), currentPose.y(), 0.0))
+        fieldCentricHeadingOffset = follower.pose().heading()
     }
 
     private var lastForward = 0.0
@@ -102,7 +109,7 @@ class Drive(
                     togglePreciseMode(bindingManager)
                 }
 
-                if (bindingManager.readBinary(DriveBindings.zeroHeading)) {
+                if (bindingManager.binaryWasPressed(DriveBindings.zeroHeading)) {
                     zeroHeading()
                     bindingManager.rumble(1000.milliseconds, GamepadId.ONE)
                 }
@@ -115,10 +122,10 @@ class Drive(
 
                 // Prevent brown-outs by limiting how fast the motors can change direction.
                 forward = lastForward +
-                    (forward - lastForward).coerceIn(
-                        -DriveConfig.maxTeleOpDeltaPower,
-                        DriveConfig.maxTeleOpDeltaPower,
-                    )
+                        (forward - lastForward).coerceIn(
+                            -DriveConfig.maxTeleOpDeltaPower,
+                            DriveConfig.maxTeleOpDeltaPower,
+                        )
                 lastForward = forward
 
                 setPowers(forward, strafe, turn, robotCentric)

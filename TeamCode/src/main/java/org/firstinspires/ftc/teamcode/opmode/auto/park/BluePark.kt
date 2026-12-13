@@ -20,28 +20,28 @@ fun parkLinear(
     end: Pose,
 ): Path = Paths.line(start, end).linear(start, end)
 
-@Autonomous(name = "BlueParkAudienceFlowerToAudience", group = "BluePark")
+@Autonomous(name = "BlueParkAudienceFlowerToAudience", group = "BluePark", preselectTeleOp = "BlueCompetition")
 class BlueParkAudienceFlowerToAudience :
     BasePark(
         parkPath = parkLinear(startAudienceFlowerBlue, parkAudienceBlue),
         alliance = Alliance.BLUE,
     )
 
-@Autonomous(name = "BlueParkFarFlowerToAudience", group = "BluePark")
+@Autonomous(name = "BlueParkFarFlowerToAudience", group = "BluePark", preselectTeleOp = "BlueCompetition")
 class BlueParkFarFlowerToAudience :
     BasePark(
         parkPath = parkLinear(startFarFlowerBlue, parkAudienceBlue),
         alliance = Alliance.BLUE,
     )
 
-@Autonomous(name = "BlueParkAudienceFlowerToFar", group = "BluePark")
+@Autonomous(name = "BlueParkAudienceFlowerToFar", group = "BluePark", preselectTeleOp = "BlueCompetition")
 class BlueParkAudienceFlowerToFar :
     BasePark(
         parkPath = parkLinear(startAudienceFlowerBlue, parkFarBlue),
         alliance = Alliance.BLUE,
     )
 
-@Autonomous(name = "BlueParkFarFlowerToFar", group = "BluePark")
+@Autonomous(name = "BlueParkFarFlowerToFar", group = "BluePark", preselectTeleOp = "BlueCompetition")
 class BlueParkFarFlowerToFar :
     BasePark(
         parkPath = parkLinear(startFarFlowerBlue, parkFarBlue),

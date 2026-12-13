@@ -10,30 +10,30 @@ val startFarFlowerRed = FieldMirror.mirrorPose(startFarFlowerBlue)
 val parkAudienceRed = FieldMirror.mirrorPose(parkAudienceBlue)
 val parkFarRed = FieldMirror.mirrorPose(parkFarBlue)
 
-@Autonomous(name = "RedParkAudienceFlowerToAudience", group = "RedPark")
+@Autonomous(name = "RedParkAudienceFlowerToAudience", group = "RedPark", preselectTeleOp = "RedCompetition")
 class RedParkAudienceFlowerToAudience :
     BasePark(
         parkPath = parkLinear(startAudienceFlowerRed, parkAudienceRed),
-        alliance = Alliance.BLUE,
+        alliance = Alliance.RED,
     )
 
-@Autonomous(name = "RedParkFarFlowerToAudience", group = "RedPark")
+@Autonomous(name = "RedParkFarFlowerToAudience", group = "RedPark", preselectTeleOp = "RedCompetition")
 class RedParkFarFlowerToAudience :
     BasePark(
         parkPath = parkLinear(startFarFlowerRed, parkAudienceRed),
-        alliance = Alliance.BLUE,
+        alliance = Alliance.RED,
     )
 
-@Autonomous(name = "RedParkAudienceFlowerToFar", group = "RedPark")
+@Autonomous(name = "RedParkAudienceFlowerToFar", group = "RedPark", preselectTeleOp = "RedCompetition")
 class RedParkAudienceFlowerToFar :
     BasePark(
         parkPath = parkLinear(startAudienceFlowerRed, parkFarRed),
-        alliance = Alliance.BLUE,
+        alliance = Alliance.RED,
     )
 
-@Autonomous(name = "RedParkFarFlowerToFar", group = "RedPark")
+@Autonomous(name = "RedParkFarFlowerToFar", group = "RedPark", preselectTeleOp = "RedCompetition")
 class RedParkFarFlowerToFar :
     BasePark(
         parkPath = parkLinear(startFarFlowerRed, parkFarRed),
-        alliance = Alliance.BLUE,
+        alliance = Alliance.RED,
     )
