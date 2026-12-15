@@ -58,22 +58,20 @@ abstract class Base1Tip(
                     coordinator.raiseRampCommand(),
                     instant { status = Base1TipStatus.TRAVELING },
                     parallel(
-                        drive.follow(startToScorePath),
+                        drive.follow(startToScorePath, holdEnd = true),
                         shooter.spinUp(),
                     ),
-                    race(
-                        CompositeCommands.shoot(
-                            intake,
-                            shooter,
-                            preSpinUp = instant {
-                                status = Base1TipStatus.WAITING_FOR_FLYWHEEL
-                            },
-                            onFiringStart = instant { status = Base1TipStatus.FIRING },
-                            onFiringDone = instant {
-                                status = Base1TipStatus.TRAVELING
-                            },
-                            stopFlywheelAfter = true,
-                        ), drive.hold(startToScorePath.endPose())
+                    CompositeCommands.shoot(
+                        intake,
+                        shooter,
+                        preSpinUp = instant {
+                            status = Base1TipStatus.WAITING_FOR_FLYWHEEL
+                        },
+                        onFiringStart = instant { status = Base1TipStatus.FIRING },
+                        onFiringDone = instant {
+                            status = Base1TipStatus.TRAVELING
+                        },
+                        stopFlywheelAfter = true,
                     ),
                     drive.follow(scoreToParkPath),
                     instant { status = Base1TipStatus.DONE },
