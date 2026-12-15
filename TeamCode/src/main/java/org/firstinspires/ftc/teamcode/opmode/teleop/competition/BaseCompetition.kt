@@ -32,6 +32,7 @@ abstract class BaseCompetition(
 
     override fun onPedroInit() {
         this.drive.follower.setPose(RobotState.currentPose)
+        this.drive.follower.update()
 
         intake = Intake(hardware)
         ramp = Ramp(hardware)
